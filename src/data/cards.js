@@ -173,6 +173,24 @@ export const AZURE_CARDS = [
   c("machine-learning", "Azure Machine Learning", "Machine Learning", "Azure-Machine-Learning", "Platform for training and deploying your own models.", "Custom model training, not prompt apps."),
   c("bot-service", "Azure Bot Service", "Bot Service", "Bot-Services", "Connects a bot to channels such as Teams and web chat.", "Publish a conversational app to channels."),
 
+  // ---- Security engineering (SC-500) ----
+  c("enterprise-app", "Enterprise application", "Enterprise App", "Enterprise-Applications", "The service principal: the local instance of an app in your tenant, where sign-in, assignment and consent are managed.", "Control who can use an app and what it was granted."),
+  c("entra-roles", "Microsoft Entra roles", "Entra Roles", "Entra-Identity-Roles-and-Administrators", "Roles over the directory itself: users, groups, apps and policies.", "Admin rights in Entra ID, not on Azure resources."),
+  c("custom-role", "Custom role", "Custom Role", "Entra-Identity-Custom-Roles", "A role you define from a chosen set of permissions.", "No built-in role is narrow enough."),
+  c("global-secure-access", "Global Secure Access", "Global Secure Access", "Entra-Global-Secure-Access", "Microsoft's security service edge: Entra Private Access and Entra Internet Access.", "Identity-based network access in place of a VPN."),
+  c("avnm", "Azure Virtual Network Manager", "Network Manager", "Network-Managers", "Groups virtual networks and applies connectivity and security admin rules to them centrally.", "Rules that every network must follow, whatever its NSGs say."),
+  c("firewall-policy", "Azure Firewall Policy", "Firewall Policy", "Azure-Firewall-Policy", "The rule collections and settings of an Azure Firewall, reusable across firewalls.", "One rule set for many firewalls."),
+  c("firewall-manager", "Azure Firewall Manager", "Firewall Manager", "Azure-Firewall-Manager", "Central management of firewall policies, secured virtual hubs and DDoS plans.", "Security across many hubs and regions."),
+  c("disk-encryption-set", "Disk encryption set", "Disk Encryption Set", "Disk-Encryption-Sets", "Links managed disks to a customer-managed key in Key Vault.", "Server-side disk encryption with your own key."),
+  c("defender-easm", "Microsoft Defender External Attack Surface Management", "Defender EASM", "Microsoft-Defender-EASM", "Discovers your internet-facing assets from the outside and finds exposures.", "Find assets nobody knew were public."),
+  c("defender-xdr", "Microsoft Defender XDR", "Defender XDR", null, "The unified portal for incidents, advanced hunting and response across identities, endpoints, email, apps and cloud.", "Investigate and hunt across products."),
+  c("purview", "Microsoft Purview", "Purview", null, "Data security, governance and compliance: sensitivity labels, DLP, audit and data security posture.", "Know where sensitive data is and who can reach it."),
+  c("security-copilot", "Microsoft Security Copilot", "Security Copilot", null, "Generative AI assistant and agents for security work, running on security compute units.", "Speed up investigation and routine security tasks."),
+  c("copilot-studio", "Microsoft Copilot Studio", "Copilot Studio", null, "Low-code builder for custom agents.", "Business-built agents that need governing."),
+  c("entra-agent-id", "Microsoft Entra Agent ID", "Entra Agent ID", null, "Identities for AI agents in Entra, so agents can be governed and protected like other identities.", "Give every agent its own governed identity."),
+  c("machine-configuration", "Azure Machine Configuration", "Machine Config", null, "Audits and enforces OS settings inside Azure and Arc-enabled machines through Azure Policy.", "Keep server settings on a security baseline."),
+  c("jit-access", "Just-in-time VM access", "JIT VM Access", null, "Keeps management ports closed and opens them on request for a limited time.", "No standing RDP or SSH exposure."),
+
   // ---- DevOps ----
   c("azure-devops", "Azure Pipelines", "Azure Pipelines", "Azure-DevOps", "CI/CD pipelines in Azure DevOps.", "Automated build and deployment."),
   c("github-actions", "GitHub Actions", "GitHub Actions", null, "CI/CD workflows in GitHub, signing in to Azure with OIDC.", "Deploy without stored secrets."),

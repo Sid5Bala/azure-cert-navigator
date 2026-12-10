@@ -10,7 +10,7 @@ const LAYOUT_LABEL = { diagram: "Diagram", list: "Match", code: "Code" };
 
 export function ExamSwitch({ exam, to = (e) => e.id }) {
   return (
-    <div className="exam-seg" role="radiogroup" aria-label="Exam">
+    <div className={`exam-seg${exams.length > 4 ? " exam-seg--many" : ""}`} role="radiogroup" aria-label="Exam">
       {exams.map((e) => (
         <a key={e.id} role="radio" aria-checked={e.id === exam.id} className={e.id === exam.id ? "is-on" : ""} href={link(to(e))} style={{ "--exam": e.color }}>
           <span className="exam-dot" aria-hidden="true" />

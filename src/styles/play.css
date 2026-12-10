@@ -143,6 +143,31 @@
   border-radius: 50%;
   background: var(--exam);
 }
+/* Five or more exams: tighter labels, and the row scrolls sideways before it ever wraps or clips. */
+.exam-seg--many {
+  grid-auto-columns: minmax(max-content, 1fr);
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.exam-seg--many::-webkit-scrollbar {
+  display: none;
+}
+.exam-seg--many a {
+  gap: 4px;
+  padding: 0 3px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .exam-seg--many .exam-dot {
+    display: none;
+  }
+}
+.exam-seg--many .exam-dot {
+  width: 7px;
+  height: 7px;
+}
 .nextup {
   display: flex;
   align-items: center;

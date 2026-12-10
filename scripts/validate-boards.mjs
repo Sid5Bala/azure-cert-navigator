@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { CARD_BY_ID } from "../src/data/cards.js";
 import { labelClashes } from "../src/lib/geometry.js";
 
-const EXAMS = ["az104", "az305", "ai103", "pca"];
+const EXAMS = ["az104", "az305", "ai103", "sc500", "pca"];
 const [onlyExam, onlyBoard] = process.argv.slice(2);
 const ACTORS = new Set(["users", "user", "browser", "phone", "building", "server", "database", "docs", "admin", "app"]);
 const STYLES = new Set(["region", "network", "zone", "boundary", "onprem", "edge"]);

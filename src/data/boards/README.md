@@ -8,7 +8,7 @@ why not. When the last slot is filled the board is done, usually in two to four 
 No walls of text, no lists of ten things, no hedging. The validator enforces the length limits below.
 
 One file per board: `src/data/boards/<exam>/<id>.js`, `export default { ... }`, plain data only (no imports).
-Exams: `az104`, `az305`, `ai103`, `pca` (Google Cloud Professional Cloud Architect). Run `node scripts/validate-boards.mjs <exam> <id>` until it prints no errors.
+Exams: `az104`, `az305`, `ai103`, `sc500`, `pca` (Google Cloud Professional Cloud Architect). Run `node scripts/validate-boards.mjs <exam> <id>` until it prints no errors.
 
 ## Three layouts, one mechanic
 

@@ -1,0 +1,92 @@
+export default {
+  id: "private-way-in",
+  num: 9,
+  domain: "datanet",
+  layout: "list",
+  title: "Pick the private way in",
+  tagline: "Private IP, private app, VPN or hub: match the need.",
+  brief:
+    "Litware wants nothing reachable from the open internet. Each team brings a different need, from a storage account to a branch office. Pick the connectivity option that fits each one.",
+  requirements: [
+    "No service is exposed through a public IP",
+    "Remote users get only the access they need",
+    "Each need gets the simplest option that fits",
+  ],
+  nodes: [
+    { id: "pe", role: "A storage account must get a private IP in our VNet", hint: "One PaaS resource, reached by a private address in your subnet." },
+    { id: "pls", role: "Offer our own service to other tenants' VNets, privately", hint: "Your service sits behind a Standard Load Balancer. Consumers ask, you approve." },
+    { id: "epa", role: "Staff reach each private app with Conditional Access, no VPN", hint: "Per-app access for remote users, enforced by Microsoft Entra." },
+    { id: "p2s", role: "A few admins need full network access from laptops", hint: "A client-based tunnel into the VNet. Sign-in goes through Microsoft Entra." },
+    { id: "s2s", role: "A branch router must use mandated IPsec and IKE ciphers", hint: "A site tunnel where you choose the exact encryption parameters." },
+    { id: "hub", role: "Many branches, one managed hub with a firewall inside", hint: "A Microsoft-managed hub that connects the branches and filters their traffic." },
+    { id: "nw", role: "Find the rule that blocks a VM's traffic", hint: "A diagnostic, not a connection. It names the rule that allows or denies a flow." },
+  ],
+  cards: {
+    "pls-card": { short: "Private Link service", name: "Private Link service", what: "Exposes your own service behind a Standard Load Balancer to consumers' private endpoints, across tenants.", icon: "private-link-service" },
+    "p2s-entra": { short: "P2S VPN + Entra", name: "Point-to-site VPN with Entra authentication", what: "Client VPN into a VNet. Entra sign-in works with OpenVPN and the Azure VPN Client, with Conditional Access and MFA.", icon: "vpn-gateway" },
+    "s2s-custom": { short: "S2S VPN custom IPsec", name: "Site-to-site VPN with a custom IPsec/IKE policy", what: "A site tunnel with a complete custom cipher policy on the connection. Not available on the Basic SKU.", icon: "vpn-gateway" },
+    "secured-hub": { short: "Secured virtual hub", name: "Secured virtual hub in Virtual WAN", what: "A Virtual WAN hub with Azure Firewall and routing policies set by Firewall Manager.", icon: "virtual-wan" },
+    "ip-nsg": { short: "Public IP + NSG", name: "Public IP with an NSG allow rule", what: "A public address with an NSG rule that lets one source in.", icon: "public-ip" },
+  },
+  slots: {
+    pe: "private-endpoint",
+    pls: "pls-card",
+    epa: "private-access",
+    p2s: "p2s-entra",
+    s2s: "s2s-custom",
+    hub: "secured-hub",
+    nw: "network-watcher",
+  },
+  notes: {
+    pe: "A private endpoint maps one resource to a private IP in your subnet. It is reachable from on-premises and peered networks, and the service can then drop public access.",
+    pls: "Private Link service is the provider side. Consumers in other tenants connect with their own private endpoints, after you approve.",
+    epa: "Microsoft Entra Private Access gives per-app access with Conditional Access and no VPN to run.",
+    p2s: "P2S fits a few people who need the whole network. Entra sign-in means OpenVPN with the Azure VPN Client.",
+    s2s: "A custom IPsec/IKE policy is set per connection, must be complete, and replaces the defaults. Use it when ciphers are mandated.",
+    hub: "A secured hub filters branch and VNet traffic with automated routing, no route tables. Inter-hub and branch-to-branch needs routing intent.",
+    nw: "IP flow verify checks one packet against the NSG rules and names the rule that decides. Effective security rules lists them all.",
+  },
+  decoys: [
+    { card: "service-endpoint", why: "A service endpoint keeps the public IP and opens the whole service in the region to your subnet. It gives no private IP and no on-premises path." },
+    { card: "ip-nsg", why: "A public IP is the thing the board is removing. An NSG allow rule narrows who can connect, but the service is still on the internet." },
+    { card: "peering", why: "Peering joins two VNets. It does not give a PaaS service a private IP, connect branches, or let remote users in." },
+  ],
+  trap: "A service endpoint is not a private endpoint. Only the private endpoint gives a private IP, and it still needs public access turned off.",
+  takeaways: [
+    "Private endpoint = consume. Private Link service = provide.",
+    "Per-app, no VPN: Entra Private Access. Whole network: P2S.",
+    "Entra sign-in for P2S needs OpenVPN. Mandated ciphers need a custom IPsec/IKE policy.",
+  ],
+  curveballs: [
+    {
+      twist: "The admins now work from Linux laptops and must still reach the VNet.",
+      affects: ["p2s"],
+      answer: "Entra authentication needs the Azure VPN Client, which supports Windows and macOS only. The Linux client was retired on 31 August 2026. Use certificate or RADIUS authentication over OpenVPN or IKEv2 instead.",
+    },
+    {
+      twist: "The solution must also make sure the storage account cannot be reached from the internet.",
+      affects: ["pe"],
+      answer: "A private endpoint does not close the public endpoint by itself. Set the account's public network access to disabled, or its firewall to deny, and check that DNS resolves to the private IP.",
+    },
+  ],
+  review: [
+    {
+      node: "pe",
+      text: "After the private endpoint was created, the storage account's public endpoint closed automatically.",
+      flaw: { why: "Creating a private endpoint does not block the public endpoint.", fix: "Disable public network access or set the firewall to deny." },
+    },
+    { node: "pls", text: "A partner tenant reaches our service through its own private endpoint, and we approve each connection." },
+    {
+      node: "p2s",
+      text: "Admins sign in to the P2S gateway with Entra ID over IKEv2.",
+      flaw: { why: "Entra authentication works only with OpenVPN and the Azure VPN Client. IKEv2 and SSTP take certificate or RADIUS only.", fix: "Use the OpenVPN tunnel type with Entra authentication." },
+    },
+    { node: "s2s", text: "The custom IPsec/IKE policy lists every IKE and IPsec parameter and is set on the connection." },
+    {
+      node: "hub",
+      text: "Branch-to-branch traffic is inspected as soon as the hub is secured.",
+      flaw: { why: "Securing branch-to-branch and inter-hub traffic needs routing intent, even in a single hub.", fix: "Turn on routing intent with a private traffic policy that points at the firewall." },
+    },
+    { node: "nw", text: "IP flow verify returns the name of the NSG rule that denies a given packet." },
+  ],
+};
