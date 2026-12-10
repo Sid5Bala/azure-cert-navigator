@@ -98,4 +98,6 @@ export const keys = {
   drills: (exam) => `cn:${exam}:drills`,
   cards: (exam) => `cn:${exam}:cards`,
   triggers: (exam) => `cn:${exam}:triggers`,
+  boards: (exam) => `cn:${exam}:boards`,
+  hideInstall: "cn:hideInstall",
 };

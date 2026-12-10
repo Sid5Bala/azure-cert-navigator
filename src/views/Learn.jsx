@@ -15,7 +15,7 @@ function DomainList({ exam }) {
       </div>
       <div className="grid cols-2">
         {exam.domains.map((d) => (
-          <a key={d.id} className="card domain-card link-card" style={{ "--dom": d.color }} href={link(`${exam.id}/learn/domains/${d.id}`)}>
+          <a key={d.id} className="card domain-card link-card" style={{ "--dom": d.color }} href={link(`${exam.id}/library/domains/${d.id}`)}>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span className="domain-icon" aria-hidden="true">{d.icon}</span>
               <Pill color={d.color}>{d.weight}</Pill>
@@ -53,7 +53,7 @@ function DomainDetail({ exam, domain, params }) {
 
   return (
     <>
-      <a className="btn ghost sm" href={link(`${exam.id}/learn/domains`)} style={{ marginBottom: 8, marginLeft: -8 }}>
+      <a className="btn ghost sm" href={link(`${exam.id}/library/domains`)} style={{ marginBottom: 8, marginLeft: -8 }}>
         <Icon name="back" size={15} /> All domains
       </a>
       <div className="page-head">
@@ -63,8 +63,8 @@ function DomainDetail({ exam, domain, params }) {
           <p>{domain.desc}</p>
         </div>
         <div className="row">
-          <a className="btn" href={link(`${exam.id}/practice/quiz`, { domain: domain.id })}>Quiz this domain</a>
-          <a className="btn" href={link(`${exam.id}/practice/drills`, { domain: domain.id })}>Drills</a>
+          <a className="btn" href={link(`${exam.id}/drill/quiz`, { domain: domain.id })}>Quiz this domain</a>
+          <a className="btn" href={link(`${exam.id}/library/scenarios`, { domain: domain.id })}>Drills</a>
         </div>
       </div>
 
@@ -76,7 +76,7 @@ function DomainDetail({ exam, domain, params }) {
         <div className="row" style={{ marginBottom: 6 }}>
           <span className="small faint">SDK for this domain:</span>
           {sdkGroups.map((g) => (
-            <a key={g.id} className="chip" href={link(`${exam.id}/learn/sdk`, { g: g.id })}>{g.icon} {g.title}</a>
+            <a key={g.id} className="chip" href={link(`${exam.id}/library/sdk`, { g: g.id })}>{g.icon} {g.title}</a>
           ))}
         </div>
       )}
@@ -263,7 +263,7 @@ function Sdk({ exam, params }) {
             <section key={g.id} id={`sdk-${g.id}`} className="card sdk-group" style={{ borderTop: `3px solid ${dom?.color || "var(--accent)"}` }}>
               <div className="row" style={{ justifyContent: "space-between" }}>
                 <h2 style={{ fontSize: 17 }}><span aria-hidden="true">{g.icon}</span> <Hl text={g.title} q={q} /></h2>
-                {dom && <a href={link(`${exam.id}/learn/domains/${dom.id}`)}><Pill color={dom.color}>{dom.short}</Pill></a>}
+                {dom && <a href={link(`${exam.id}/library/domains/${dom.id}`)}><Pill color={dom.color}>{dom.short}</Pill></a>}
               </div>
               <p className="muted small"><Hl text={g.summary} q={q} /></p>
               <div className="install">

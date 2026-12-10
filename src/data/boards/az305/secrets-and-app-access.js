@@ -1,0 +1,97 @@
+export default {
+  id: "secrets-and-app-access",
+  num: 4,
+  domain: "identity",
+  layout: "list",
+  title: "Secrets and app access",
+  tagline: "Seven audit findings. One right tool for each.",
+  brief:
+    "Fourth Coffee failed a security audit: passwords in app settings, a service principal secret in GitHub, and a VPN that opens the whole network. For each finding, pick the service or feature that fixes it.",
+  requirements: [
+    "No password or key in code, app settings or pipeline variables",
+    "Pay for a dedicated HSM only where a regulation demands it",
+    "Remote access is per app, never a full network tunnel",
+    "Access that nobody confirms is removed automatically",
+  ],
+  nodes: [
+    { id: "secrets", role: "Store a database password and a TLS certificate", hint: "A guarded store for secret values and certificates, with access control and an audit trail." },
+    { id: "hsm", role: "Keys in a single-tenant FIPS 140-3 Level 3 HSM you control", hint: "Keys only, in dedicated hardware that no other customer shares." },
+    { id: "azure-call", role: "An Azure web app reads blob storage with no credential in code", hint: "An identity that Azure creates and rotates for the resource itself." },
+    { id: "pipeline", role: "GitHub-hosted Actions deploy to Azure with no stored secret", hint: "Entra ID trusts the token an outside issuer hands the workflow, so nothing has to be stored." },
+    { id: "config", role: "Share settings and feature flags across 30 microservices", hint: "One central place for non-secret configuration and runtime on/off switches." },
+    { id: "onprem", role: "Remote staff reach on-premises SSH and file shares, no VPN", hint: "Per-app access to private apps on any TCP or UDP port, checked at every sign-in." },
+    { id: "recert", role: "Each quarter, managers confirm who still needs app access", hint: "A recurring check where access that is not confirmed gets removed." },
+  ],
+  cards: {
+    wif: { short: "Federated Credential", name: "Workload identity federation", what: "Entra ID trusts tokens from an external issuer such as GitHub Actions. No secret or certificate to store.", icon: "app-registration" },
+    "access-reviews": { short: "Access Reviews", what: "Recurring recertification of group membership, app access and role assignments.", icon: "identity-governance" },
+    "app-proxy": { short: "Application Proxy", name: "Microsoft Entra application proxy", what: "Publishes on-premises web apps to remote users through an outbound-only connector." },
+    "client-secret": { short: "Client Secret", what: "A password on an app registration that code or a pipeline presents to sign in." },
+  },
+  slots: {
+    secrets: "key-vault",
+    hsm: "managed-hsm",
+    "azure-call": "managed-identity",
+    pipeline: "wif",
+    config: "app-config",
+    onprem: "private-access",
+    recert: "access-reviews",
+  },
+  notes: {
+    secrets: "Key Vault stores secrets, keys and certificates, and can renew certificates automatically. Use Azure RBAC, soft delete and purge protection.",
+    hsm: "Managed HSM is a single-tenant HSM pool for keys only, and you own its security domain. Key Vault Premium also has HSM keys, but it is multi-tenant.",
+    "azure-call": "A managed identity is created and rotated by Azure for the app itself. Grant it a data role on the storage account and there is nothing to store.",
+    pipeline: "Entra ID trusts the OIDC token GitHub issues for the workflow. The federated credential sits on an app registration or a user-assigned managed identity.",
+    config: "App Configuration holds non-secret settings and feature flags, with labels per environment. Secrets stay in Key Vault and are referenced from it.",
+    onprem: "Private Access gives per-app access to any TCP or UDP app through an outbound connector, with Conditional Access on each app. It replaces the VPN.",
+    recert: "An access review asks managers to confirm access on a schedule. With auto-apply, access that is denied or not reviewed is removed. Needs Entra ID P2.",
+  },
+  decoys: [
+    { card: "client-secret", why: "A client secret is a long-lived password that must be stored and rotated, and it can leak. Both identity rows ask for nothing stored at all." },
+    { card: "app-proxy", why: "Application proxy publishes on-premises web apps over HTTPS. SSH and file shares are not web traffic, so they need Private Access." },
+    { card: "pim", why: "PIM is just-in-time activation of privileged roles. It does not ask managers to recertify ordinary app access every quarter." },
+  ],
+  trap: "A managed identity belongs to an Azure resource. A pipeline running outside Azure goes secretless with workload identity federation, not with a client secret.",
+  takeaways: [
+    "Secrets and certificates: Key Vault. Settings and feature flags: App Configuration.",
+    "Inside Azure: managed identity. Outside Azure: workload identity federation. Neither stores a secret.",
+    "HSM keys on a budget: Key Vault Premium. A single-tenant HSM you control: Managed HSM.",
+  ],
+  curveballs: [
+    {
+      twist: "The regulator now accepts HSM-protected keys in a shared service, and the key store must cost as little as possible.",
+      affects: ["hsm"],
+      answer: "Drop Managed HSM for Key Vault Premium. Its keys are HSM-protected at a much lower cost, but the service is multi-tenant and you no longer control a security domain. The same kind of vault also holds secrets and certificates.",
+    },
+    {
+      twist: "Remote staff now need only one on-premises intranet web app, from any browser, with nothing installed on their devices.",
+      affects: ["onprem"],
+      answer: "Switch to Entra application proxy. It publishes the web app through an outbound-only connector, pre-authenticates with Entra ID and Conditional Access, and needs only a browser. Private Access needs the Global Secure Access client on each device. Add Kerberos constrained delegation for SSO to Windows-auth apps.",
+    },
+    {
+      twist: "The solution must also let five web apps share one identity that exists before any of them is deployed.",
+      affects: ["azure-call"],
+      answer: "Still a managed identity, but user-assigned: a standalone resource you create first, grant roles to, then attach to all five apps. A system-assigned identity belongs to one app and is deleted with it.",
+    },
+  ],
+  review: [
+    {
+      node: "secrets",
+      text: "The vault uses access policies, and the ops team has Contributor on it so they can fix permissions quickly.",
+      flaw: { why: "With access policies, anyone with write access to the vault can grant themselves its secrets.", fix: "Switch the vault to Azure RBAC and give the app Key Vault Secrets User." },
+    },
+    { node: "pipeline", text: "The workflow stores no Azure credential. Its federated credential trusts only the main branch of one repository." },
+    {
+      node: "config",
+      text: "Database passwords are kept as App Configuration values next to the other settings, labelled per environment.",
+      flaw: { why: "App Configuration is not a secret store. Anyone who can read the settings can read the passwords.", fix: "Keep passwords in Key Vault and add a Key Vault reference in App Configuration." },
+    },
+    { node: "azure-call", text: "The web app's system-assigned identity has Storage Blob Data Reader on one container, not on the whole account." },
+    {
+      node: "onprem",
+      text: "Remote staff use a point-to-site VPN, and Conditional Access requires MFA before it connects.",
+      flaw: { why: "A VPN still opens a network tunnel to everything behind it. The requirement is access per app.", fix: "Publish each app with Entra Private Access and apply Conditional Access per app." },
+    },
+    { node: "recert", text: "The quarterly review auto-applies its results and removes access when a manager does not respond." },
+  ],
+};

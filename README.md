@@ -1,26 +1,24 @@
-# Azure Cert Navigator
+# Cert Blueprint
 
-One offline-first study app for three Microsoft certifications:
+Tap-to-build study boards for three Microsoft exams. Each board is one small exam scenario: read two sentences, tap cards onto the empty slots, and get one line of "why" on every move. A board takes two to four minutes. Installable PWA that works offline.
 
 | Exam | Title | Skills outline |
 | --- | --- | --- |
 | **AZ-104** | Microsoft Azure Administrator | as of April 17, 2026 |
 | **AZ-305** | Designing Microsoft Azure Infrastructure Solutions | as of April 17, 2026 |
-| **AI-103** | Developing AI Apps and Agents on Azure (replaces AI-102) | as of April 16, 2026 |
+| **AI-103** | Developing AI Apps and Agents on Azure | as of April 16, 2026 |
 
-It merges the earlier separate AZ-104 cheat sheet and AZ-305 Service Navigator into one React PWA, adds AI-103, and adds new practice modes.
+It is the sibling of TriCloud Blueprint and plays the same way. It replaces the earlier reference-style "Azure Cert Navigator"; all of that material is still here, in the Library tab.
 
-## What's inside
+## How it plays
 
-For every exam:
+- **Boards**: the home screen shows one "Next up" button and the path of boards for the exam. A board is a diagram (architecture or pipeline), a match list ("which role?", "which tier?") or a short piece of code with blanks.
+  Pick a card, tap its slot. A right card snaps in with the reason. A wrong card bounces back with the reason it does not fit.
+- **After a board**: the exam trap in one line, then "Next board". Optional extras: watch the flow, curveballs (a requirement changes, tap what must change) and "Does this meet the goal?" statements.
+- **Drill**: short rounds that end by themselves. Quick 5 (exam questions, your misses first), Exam says (trigger phrases) and flashcards.
+- **Library**: the reference shelf. Domain notes, services, look-alike names, decision trees, the AI-103 Python SDK reference, the official skills outline and search.
 
-- **Overview** – official skills-measured outline with self-rating per objective, domain weights, readiness score and a "study next" suggestion.
-- **Learn** – domain deep dives (key terms, comparison tables, exam traps), service navigator ("choose when / don't confuse with / cue words"), "same word, different thing" disambiguation, and Microsoft Learn doc links.
-- **Decide** – decision trees (requirement → service) with real-world combos and anti-patterns; trigger phrases with a self-test mode.
-- **Practice** – multiple-choice quiz with explanations and "retry missed", scenario drills with trap elimination, and spaced-repetition flashcards (Leitner boxes).
-- **Search** – one search across every term, table row, trap, tree, trigger, drill and question in all three exams (press `/`).
-
-Progress (ratings, quiz history, drills, flashcard boxes) is stored in the browser's localStorage on each device. Light/dark/system theme. Installable and fully usable offline.
+Progress is stored only in the browser's localStorage. Library > Settings can back it up, restore it on another device, or reset it.
 
 ## Run locally
 
@@ -32,23 +30,32 @@ npm run dev
 ## Build
 
 ```bash
-npm run build   # validates all exam content, then builds to dist/
+npm run build   # validates all content, then builds to dist/
 npm run preview
 ```
 
-`npm run validate` checks every exam module against the schema (ids, table row widths, quiz answer indexes, domain references).
-
 ## Add or edit content
 
-All content lives in `src/data/<exam>.js` as plain data — see [`src/data/README.md`](src/data/README.md) for the schema. Any new exam file dropped into `src/data/` is picked up automatically.
+- **Boards**: one file per board in `src/data/boards/<exam>/`. The brief, every field and the length limits are in [`src/data/boards/README.md`](src/data/boards/README.md). Files are picked up automatically; `num` sets the order.
+  Check a board with `node scripts/validate-boards.mjs <exam> <id>`. Open `#/gallery/<exam>` in the running app to see every board of an exam, finished, on one page.
+- **Cards**: the catalog of Azure products is `src/data/cards.js`. Roles, settings and code tokens are local cards on the board that uses them.
+- **Reference content** (Library, quiz, flashcards): `src/data/<exam>.js`, described in [`src/data/README.md`](src/data/README.md).
+
+## Icons
+
+Service cards use Microsoft's official Azure architecture icons, unmodified, with the product name beside them, as Microsoft's terms allow for architecture diagrams and training material. Only the icons in use are in `public/icons/azure/`. To add one, give the card an `icon` name in `src/data/cards.js` and run:
+
+```bash
+AZURE_ICONS_DIR="path/to/Azure_Public_Service_Icons/Icons" npm run icons
+```
 
 ## Deploy
 
-Pushing to `main` builds and deploys to GitHub Pages via `.github/workflows/deploy.yml`. The build uses a relative base path, so `dist/` also works as-is on Netlify, Azure Static Web Apps, Cloudflare Pages or any static host.
+Pushing to `main` builds and deploys to GitHub Pages through `.github/workflows/deploy.yml`. The build uses a relative base path, so `dist/` also works on any static host.
 
 ## Install on a phone
 
-- **iPhone/iPad (Safari):** Share → Add to Home Screen.
-- **Android (Chrome):** menu ⋮ → Install app (or use the Install button on the home screen).
+- **iPhone or iPad (Safari):** Share, then Add to Home Screen.
+- **Android (Chrome):** menu, then Install app.
 
-Not affiliated with Microsoft. Always confirm details against the official study guides on Microsoft Learn.
+Not affiliated with Microsoft. Check details against the official study guides before exam day.

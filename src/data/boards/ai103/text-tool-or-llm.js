@@ -1,0 +1,98 @@
+export default {
+  id: "text-tool-or-llm",
+  num: 15,
+  domain: "text",
+  layout: "list",
+  title: "Text tool or LLM?",
+  tagline: "Use the cheap, exact tool when one exists. Use a model when you need judgment.",
+  brief:
+    "Wingtip's support team wants to analyze and translate customer text. For each task, pick the best fit: a purpose-built Foundry Tool, a translation feature or a prompted model.",
+  requirements: [
+    "Compliance tasks need deterministic, auditable results",
+    "Automation needs output in an exact shape",
+    "Do not spend model tokens where a tool is built for it",
+  ],
+  nodes: [
+    { id: "pii", role: "Redact names and card numbers from chats for compliance", hint: "Must be deterministic and auditable. A leak is a breach." },
+    { id: "files", role: "Translate Word and PDF files, keeping their layout", hint: "The input is whole files, and headings and tables must survive." },
+    { id: "json", role: "Return a reply that must match a JSON schema", hint: "A downstream program parses it, so every field and type must be right." },
+    { id: "aspect", role: "Turn \"battery: negative, screen: positive\" out of a review", hint: "Sentiment per topic, not one score for the whole text." },
+    { id: "terms", role: "Make translations use the company's own product terms", hint: "Fixed terminology you supply, applied by the translation service." },
+    { id: "summary", role: "Write a summary with required sections and house tone", hint: "A format and voice that you describe in plain words." },
+    { id: "multi", role: "Translate one string into three languages in one call", hint: "A short text, several targets, a single request." },
+  ],
+  cards: {
+    "pii-redaction": { short: "Language PII", name: "Azure Language PII redaction", what: "Detects personal data and returns a redacted copy with categories and confidence. Deterministic.", icon: "ai-language" },
+    "doc-translation": { short: "Document translation", name: "Translator document translation", what: "Asynchronous translation of whole files from Blob. Keeps the original formatting.", icon: "translator" },
+    "structured-outputs": { short: "Structured outputs", name: "Structured outputs, strict schema", what: "The model's reply is forced to match your JSON schema (json_schema with strict on).", icon: "openai" },
+    "opinion-mining": { short: "Opinion mining", name: "Language sentiment with opinion mining", what: "Aspect-level sentiment: which target got which opinion.", icon: "ai-language" },
+    "glossary": { short: "Glossary or Custom", name: "Glossary or Custom Translator", what: "A glossary fixes chosen terms. Custom Translator trains on parallel documents and is called by category ID.", icon: "translator" },
+    "prompted-llm": { short: "Prompted LLM", name: "Prompted chat model", what: "A chat model told the sections, length and tone to use. Best when the format is yours.", icon: "openai" },
+    "text-translation": { short: "Text translation", name: "Translator text translation", what: "Synchronous translation of text. Several target languages in one request.", icon: "translator" },
+    "prompt-pii": { short: "Prompt to redact PII", what: "Ask a chat model to remove personal data from the text.", icon: "openai" },
+    "json-mode": { short: "JSON mode", what: "Makes the reply valid JSON. It does not enforce your fields or types.", icon: "openai" },
+    "loop-translate": { short: "Call per language", what: "Call text translation three times, once per target language.", icon: "translator" },
+  },
+  slots: {
+    pii: "pii-redaction",
+    files: "doc-translation",
+    json: "structured-outputs",
+    aspect: "opinion-mining",
+    terms: "glossary",
+    summary: "prompted-llm",
+    multi: "text-translation",
+  },
+  notes: {
+    pii: "Language PII detection is deterministic and auditable, so it is the compliance answer. A prompt alone is not.",
+    files: "Document translation takes whole files and preserves their formatting. Text translation does not handle files.",
+    json: "Structured outputs with a strict schema guarantee the shape. Still validate before acting on the data.",
+    aspect: "Opinion mining ties each opinion to its target, which plain sentiment scoring cannot do.",
+    terms: "A glossary pins specific terms. Custom Translator learns domain wording from parallel documents.",
+    summary: "A required house format is a prompting job. A model follows sections and tone that a fixed tool cannot.",
+    multi: "Text translation accepts several target languages in one request. Do not loop one call per language.",
+  },
+  decoys: [
+    { card: "prompt-pii", why: "A prompt is non-deterministic and hard to audit. Compliance needs the deterministic Language PII detector." },
+    { card: "json-mode", why: "JSON mode gives valid JSON, but fields and types can still be wrong. Only a strict schema enforces the shape." },
+    { card: "loop-translate", why: "Translator takes several target languages in one request. Looping is slower and costs extra calls." },
+  ],
+  trap: "Do not prompt a model for jobs a Foundry Tool does deterministically. PII redaction is the classic one.",
+  takeaways: [
+    "Compliance PII: Azure Language, never a prompt alone.",
+    "Whole files, same layout: document translation. Several languages: one text call.",
+    "Exact JSON: strict structured outputs. House-format writing: a prompted LLM.",
+  ],
+  curveballs: [
+    {
+      twist: "The solution must also detect sarcasm and urgency in customer messages, using the company's own labels.",
+      affects: ["aspect"],
+      answer: "Move this one row to a prompted LLM with your labels, ideally with structured outputs for the result. Language sentiment cannot learn custom labels or read sarcasm well. The other rows stay.",
+    },
+    {
+      twist: "The solution must also translate marketing copy with the right tone and idioms for each region, at small volume.",
+      affects: ["multi"],
+      answer: "Prompted LLM translation handles tone and idiom better, at small volumes. Evaluate it against Translator before switching, and pair it with a glossary for product terms.",
+    },
+  ],
+  review: [
+    {
+      node: "pii",
+      text: "Chat logs go through Language PII redaction, and only the redacted text is stored.",
+    },
+    {
+      node: "json",
+      text: "The prompt says \"reply in JSON\" and JSON mode is on, so the team skips schema validation.",
+      flaw: { why: "JSON mode only promises valid JSON, not your fields or types.", fix: "Use structured outputs with a strict schema, and still validate." },
+    },
+    {
+      node: "files",
+      text: "Each PDF is split into paragraphs, and every paragraph goes through text translation.",
+      flaw: { why: "Text translation does not keep file formatting, so layout and tables are lost.", fix: "Use Translator document translation." },
+    },
+    { node: "multi", text: "A single text translation request lists three target languages and returns all three." },
+    {
+      node: "summary",
+      text: "A prompt lists the required sections and tone, and the model writes each summary.",
+    },
+  ],
+};

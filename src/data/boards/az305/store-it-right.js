@@ -1,0 +1,88 @@
+export default {
+  id: "store-it-right",
+  num: 8,
+  domain: "data",
+  layout: "list",
+  title: "Store it right",
+  tagline: "Match the storage to access time, rules and protocol.",
+  brief:
+    "Fabrikam is moving seven kinds of data to Azure. Each one has a different cost, speed or compliance need. Pick the storage option that fits each row and nothing fancier.",
+  requirements: [
+    "Pay the least that still meets each access need",
+    "Compliance data cannot be changed, even by admins",
+    "Pick the protocol the app already speaks",
+  ],
+  nodes: [
+    { id: "cool", role: "Monthly reports: idle for weeks, but must open in milliseconds", hint: "Cheaper storage than the busy tier. Reads are instant but cost more." },
+    { id: "archive", role: "Old scans: kept for years, never read, waiting hours is fine", hint: "Lowest storage price. The data is offline until you bring it back." },
+    { id: "worm", role: "Trade records: no edits or deletes for 7 years, even by admins", hint: "A locked retention policy on the data itself." },
+    { id: "smb", role: "Lift-and-shift SMB file shares on fast SSD", hint: "Managed file shares that Windows clients map as a drive. Provisioned SSD performance." },
+    { id: "hana", role: "SAP HANA volumes: sub-millisecond NFS, very high throughput", hint: "Enterprise-grade file volumes built for the most demanding workloads." },
+    { id: "lake", role: "Analytics lake: folders with POSIX ACLs for Spark jobs", hint: "Object storage with a real directory tree and per-folder permissions." },
+    { id: "auto", role: "Blobs must drop to cheaper tiers by age, with no manual work", hint: "A rule set that runs on the storage account, free to define." },
+  ],
+  cards: {
+    "cool-tier": { short: "Cool tier", name: "Cool access tier", what: "Cheaper to store than Hot, dearer to read. Data should stay 30 days. Still opens in milliseconds.", icon: "blob" },
+    "archive-tier": { short: "Archive tier", name: "Archive access tier", what: "Lowest storage cost. Offline: rehydrating can take hours. 180-day minimum.", icon: "blob" },
+    immutable: { short: "Immutable (WORM)", name: "Immutable storage (WORM)", what: "Time-based retention or legal hold. A locked policy cannot be shortened or removed.", icon: "blob" },
+    "files-premium": { short: "Files Premium", name: "Azure Files Premium (SSD)", what: "SSD-backed SMB and NFS shares with provisioned performance.", icon: "files" },
+    lifecycle: { short: "Lifecycle rules", name: "Lifecycle management policy", what: "Moves blobs between tiers or deletes them by age or last access. The policy is free.", icon: "blob" },
+    "hot-tier": { short: "Hot tier", name: "Hot access tier", what: "Highest storage cost, lowest access cost. Built for data used all the time.", icon: "blob" },
+  },
+  slots: {
+    cool: "cool-tier",
+    archive: "archive-tier",
+    worm: "immutable",
+    smb: "files-premium",
+    hana: "netapp",
+    lake: "adls",
+    auto: "lifecycle",
+  },
+  notes: {
+    cool: "Cool suits data kept 30 days or more that is rarely read. It stays online, so reads are still instant.",
+    archive: "Archive is the cheapest place to keep data nobody reads. Rehydrating takes hours at standard priority.",
+    worm: "A locked immutability policy stops edits and deletes until retention ends, even for admins. This is what regulators ask for.",
+    smb: "Azure Files Premium is managed SMB on SSD. No servers to run, and Windows clients map it directly.",
+    hana: "NetApp Files gives sub-millisecond latency and very high throughput. It is the answer for SAP HANA, and it costs the most.",
+    lake: "Data Lake Storage Gen2 is blob storage with a hierarchical namespace and POSIX ACLs. That is what analytics engines want.",
+    auto: "Lifecycle rules move or delete blobs on age or last access. Define them once and the tiering runs itself.",
+  },
+  decoys: [
+    { card: "hot-tier", why: "Hot has the highest storage price. Right for data used daily, wasteful for anything that sits idle." },
+    { card: "blob", why: "Plain Blob Storage has no SMB file shares and no SSD-provisioned file performance. It is object storage." },
+    { card: "resource-lock", why: "A resource lock stops someone deleting the storage account. It does nothing to protect the data inside." },
+  ],
+  trap: "Archive is offline. If the data must open in milliseconds, it belongs in Cool, even when it is rarely read.",
+  takeaways: [
+    "Hot, Cool, Archive trade storage cost against access cost and speed.",
+    "Compliance retention = immutable storage with a locked policy.",
+    "Files Premium for SMB. NetApp for SAP HANA. ADLS Gen2 for analytics.",
+  ],
+  curveballs: [
+    {
+      twist: "The old scans must now open within a few minutes, not hours, when auditors ask.",
+      affects: ["archive"],
+      answer: "Archive cannot promise that. Move the scans to Cool (or Cold), which stay online and open in milliseconds. You pay more to store them and more to read them. Lifecycle rules can still age them down.",
+    },
+    {
+      twist: "The HANA team drops SAP HANA, and the volumes now only need standard SMB shares at lower cost.",
+      affects: ["hana"],
+      answer: "NetApp Files is no longer justified. Azure Files fits the SMB need. Pick Premium (SSD) if latency still matters, or a standard HDD tier if cost wins. NetApp is the costliest option, so do not keep it for ordinary shares.",
+    },
+  ],
+  review: [
+    {
+      node: "worm",
+      text: "A CanNotDelete lock on the storage account meets the seven-year no-delete rule.",
+      flaw: { why: "A lock protects the account resource, not the blobs inside. Data can still be edited or deleted.", fix: "Use immutable storage with a locked time-based retention policy." },
+    },
+    { node: "lake", text: "The analytics lake uses a storage account with the hierarchical namespace enabled, so folders can carry POSIX ACLs." },
+    {
+      node: "archive",
+      text: "Customer invoices that support staff open daily are placed in Archive to save money.",
+      flaw: { why: "Archive data is offline. Each read needs rehydration that can take hours.", fix: "Keep daily-use data in Hot, or Cool if it is idle for weeks." },
+    },
+    { node: "auto", text: "A lifecycle rule moves blobs to Cool after 30 days without access and deletes them after seven years." },
+    { node: "hana", text: "SAP HANA data volumes run on Azure NetApp Files because sub-millisecond latency is a hard requirement." },
+  ],
+};

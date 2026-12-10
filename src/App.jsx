@@ -1,16 +1,31 @@
 import { useEffect, useState } from "react";
 import { exams, examById } from "./data/index.js";
-import { useRoute, go } from "./lib/route.js";
+import { useRoute, go, link } from "./lib/route.js";
 import { useStored, keys } from "./lib/storage.js";
-import { defaultTab, sectionById, tabsFor } from "./nav.js";
-import Header from "./components/Header.jsx";
-import BottomNav from "./components/BottomNav.jsx";
-import Home from "./views/Home.jsx";
-import Overview from "./views/Overview.jsx";
-import Learn from "./views/Learn.jsx";
-import Decide from "./views/Decide.jsx";
-import Practice from "./views/Practice.jsx";
+import { Icon } from "./components/ui.jsx";
+import Boards from "./views/Boards.jsx";
+import BoardPlay from "./views/BoardPlay.jsx";
+import Drill from "./views/Drill.jsx";
+import Library from "./views/Library.jsx";
 import SearchView from "./views/Search.jsx";
+import Gallery from "./views/Gallery.jsx";
+
+// Links from the first version of the app still work.
+const LEGACY = {
+  "learn/domains": "library/domains",
+  "learn/services": "library/services",
+  "learn/confused": "library/confused",
+  "learn/sdk": "library/sdk",
+  "learn/docs": "library/docs",
+  "decide/trees": "library/trees",
+  "decide/triggers": "library/triggers",
+  "practice/quiz": "drill/quiz",
+  "practice/drills": "library/scenarios",
+  "practice/cards": "drill/cards",
+  learn: "library",
+  decide: "library/trees",
+  practice: "drill",
+};
 
 function useThemeAttribute(theme) {
   useEffect(() => {
@@ -39,27 +54,30 @@ export default function App() {
 
   const [p0, p1, p2, p3] = route.parts;
   const isSearch = p0 === "search";
+  const isGallery = p0 === "gallery";
   const exam = !isSearch && p0 ? examById[p0] : null;
   const activeExam = exam || examById[lastExam] || exams[0];
-  const section = isSearch ? "search" : exam ? (sectionById[p1] ? p1 : "overview") : "home";
-  const tab = exam && sectionById[section]?.tabs ? (tabsFor(section, exam).some((t) => t.id === p2) ? p2 : defaultTab(section)) : undefined;
+  const legacy = exam && (LEGACY[`${p1}/${p2}`] || (!["board", "drill", "library"].includes(p1) && LEGACY[p1]));
   const path = route.parts.join("/");
 
   useEffect(() => {
     if (exam && exam.id !== lastExam) setLastExam(exam.id);
   }, [exam, lastExam, setLastExam]);
 
-  // Unknown exam ids fall back to home.
+  // No exam in the URL (or an unknown one): open the exam you used last.
   useEffect(() => {
-    if (p0 && !isSearch && !exam) go("");
-  }, [p0, isSearch, exam]);
+    if (isSearch || isGallery) return;
+    if (!exam) window.location.replace(link(activeExam.id));
+    else if (legacy) window.location.replace(link(`${exam.id}/${legacy}${LEGACY[`${p1}/${p2}`] && p3 ? `/${p3}` : ""}`, Object.fromEntries(route.params)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [path]);
 
   useEffect(() => {
-    document.title = exam ? `${exam.code} · Cert Navigator` : "Azure Cert Navigator";
+    document.title = exam ? `${exam.code} · Cert Blueprint` : "Cert Blueprint";
   }, [exam]);
 
   // "/" opens search from anywhere (except while typing).
@@ -75,26 +93,51 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  let view;
-  if (section === "home") view = <Home />;
-  else if (section === "search") view = <SearchView key={route.key} params={route.params} />;
-  else if (section === "overview") view = <Overview exam={exam} />;
-  else if (section === "learn") view = <Learn key={route.key} exam={exam} tab={tab} item={p3} params={route.params} />;
-  else if (section === "decide") view = <Decide key={route.key} exam={exam} tab={tab} params={route.params} />;
-  else if (section === "practice") view = <Practice key={exam.id + tab} exam={exam} tab={tab} params={route.params} />;
+  const section = isSearch ? "library" : p1 === "drill" ? "drill" : p1 === "library" ? "library" : "boards";
+  const playing = exam && p1 === "board" && p2;
+
+  if (isGallery) return <Gallery examId={p1} />;
+
+  let view = null;
+  if (isSearch)
+    view = (
+      <main className="page page--wide">
+        <a className="back-link" href={link(`${activeExam.id}/library`)}>
+          <Icon name="back" size={16} /> Library
+        </a>
+        <SearchView key={route.key} params={route.params} />
+      </main>
+    );
+  else if (!exam || legacy) view = null;
+  else if (playing) view = <BoardPlay exam={exam} id={p2} build={p3 === "build"} />;
+  else if (p1 === "drill") view = <Drill key={route.key} exam={exam} mode={p2} params={route.params} />;
+  else if (p1 === "library") view = <Library key={route.key} exam={exam} page={p2} item={p3} params={route.params} theme={theme} onTheme={setTheme} />;
+  else view = <Boards exam={exam} />;
+
+  const tabs = [
+    { id: "boards", label: "Boards", icon: "boards", href: link(activeExam.id) },
+    { id: "drill", label: "Drill", icon: "bolt", href: link(`${activeExam.id}/drill`) },
+    { id: "library", label: "Library", icon: "learn", href: link(`${activeExam.id}/library`) },
+  ];
 
   return (
     <div className="app" style={{ "--accent": activeExam.color }}>
-      <Header exam={exam} activeExam={activeExam} section={section} tab={tab} theme={theme} onTheme={setTheme} />
-      <main className="main">
-        <div className="wrap">{view}</div>
-      </main>
-      <BottomNav exam={exam} activeExam={activeExam} section={section} />
-      {updateReg && (
+      {view}
+      {!playing && (
+        <nav className="tabbar" aria-label="Main">
+          {tabs.map((t) => (
+            <a key={t.id} href={t.href} className={section === t.id ? "is-on" : ""} aria-current={section === t.id ? "page" : undefined}>
+              <Icon name={t.icon} size={22} />
+              <span>{t.label}</span>
+            </a>
+          ))}
+        </nav>
+      )}
+      {updateReg && !playing && (
         <div className="toast" role="status">
-          New content is available.
+          New boards are ready.
           <button
-            className="btn sm"
+            className="btn sm primary"
             onClick={() => {
               navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
               updateReg.waiting?.postMessage("SKIP_WAITING");

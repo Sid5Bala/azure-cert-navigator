@@ -1,0 +1,96 @@
+export default {
+  id: "match-the-rto",
+  num: 10,
+  domain: "bcdr",
+  layout: "list",
+  title: "Match the recovery goal",
+  tagline: "The failure type and the RPO/RTO pick the strategy.",
+  brief:
+    "Litware's workloads fail in different ways and tolerate different losses. For each row, read the failure and the target, then pick the one recovery option that meets it without overspending.",
+  requirements: [
+    "Zone failures, region failures and mistakes need different tools",
+    "Meet the RPO and RTO, but no more than that",
+    "Backup is not the same as replication",
+  ],
+  nodes: [
+    { id: "zone", role: "One zone fails: RPO 0, back in seconds, nobody paged", hint: "Synchronous copies in separate datacenters of the same region." },
+    { id: "vms", role: "Region lost: VMs back in minutes, RPO of minutes", hint: "Continuous VM replication with an orchestrated failover to another region." },
+    { id: "sql", role: "Region lost: Azure SQL back in seconds, same connection string", hint: "Fails a set of databases over and keeps one stable endpoint." },
+    { id: "cosmos", role: "Region lost: users keep writing, RTO near zero", hint: "Every region accepts writes, so nothing needs to fail over." },
+    { id: "blobs", role: "Region lost: images stay readable, no failover step", hint: "A copy in the paired region that you can read at any time." },
+    { id: "oops", role: "Bad update 20 minutes ago: roll the SQL database back", hint: "Restore to a chosen second inside the retention window." },
+    { id: "cold", role: "Region lost: RPO hours, RTO days is fine, lowest cost wins", hint: "No standby running. Rebuild and restore only when needed." },
+  ],
+  cards: {
+    "availability-zones": { short: "Availability zones", name: "Availability zones (zone-redundant)", what: "Separate datacenters in one region. Zone-redundant services copy data synchronously across them.", icon: "vnet" },
+    "failover-group": { short: "SQL failover group", name: "SQL failover group", what: "Fails databases over to another region and keeps read-write and read-only listeners.", icon: "sql-database" },
+    "multi-write": { short: "Cosmos multi-write", name: "Cosmos DB multi-region writes", what: "Any region accepts writes. Conflicts resolve last-writer-wins by default.", icon: "cosmos-db" },
+    "ra-grs": { short: "RA-GRS storage", name: "Read-access geo-redundant storage", what: "Copies data to the paired region and lets you read it there at any time.", icon: "storage-account" },
+    pitr: { short: "Point-in-time", name: "Point-in-time restore", what: "Restores a database to a chosen moment within the retention window.", icon: "sql-database" },
+    "backup-restore": { short: "Backup and restore", name: "Backup and restore (cold standby)", what: "Backups kept off-region. Redeploy and restore on demand. Lowest cost, slowest recovery.", icon: "recovery-vault" },
+    "geo-replication": { short: "Active geo-replica", name: "Active geo-replication", what: "Async readable copy per database. Failover is manual and the connection string changes.", icon: "sql-database" },
+  },
+  slots: {
+    zone: "availability-zones",
+    vms: "site-recovery",
+    sql: "failover-group",
+    cosmos: "multi-write",
+    blobs: "ra-grs",
+    oops: "pitr",
+    cold: "backup-restore",
+  },
+  notes: {
+    zone: "Zone redundancy gives RPO 0 and an automatic failover for a zone loss. It stops at the region boundary.",
+    vms: "Site Recovery replicates VMs continuously and fails them over. Recovery plans order the boot sequence.",
+    sql: "A failover group fails over in seconds and keeps the listener names. Apps do not change connection strings.",
+    cosmos: "With multi-region writes there is no failover to wait for. Every region already accepts writes.",
+    blobs: "RA-GRS keeps a read-only copy in the paired region that you can read any time, with no failover.",
+    oops: "A region failure is not the problem here. Point-in-time restore rolls the data back to before the mistake.",
+    cold: "Backup and restore costs the least and recovers the slowest. It suits workloads that can stay down for days.",
+  },
+  decoys: [
+    { card: "geo-replication", why: "Active geo-replication fails over by hand and the app must switch connection strings. The SQL row needs a stable endpoint." },
+    { card: "availability-set", why: "An availability set spreads VMs inside one datacenter. It does not survive a zone, let alone a region." },
+    { card: "disk-snapshot", why: "A snapshot is a manual, crash-consistent copy of one disk. It is not a replication or recovery strategy." },
+  ],
+  trap: "Replication copies mistakes too. Region failover does not undo a bad update: only a point-in-time restore or backup does.",
+  takeaways: [
+    "Zones cover a zone. A second region covers a region.",
+    "Seconds of RTO means replication. Hours or days means backup.",
+    "Replication is not backup. Mistakes replicate too.",
+  ],
+  curveballs: [
+    {
+      twist: "The VM workload must now recover with RPO and RTO of hours, and cost is the top concern.",
+      affects: ["vms"],
+      answer: "Drop continuous replication and use Azure Backup with a geo-redundant vault and Cross Region Restore. RPO becomes the backup interval and RTO becomes the restore time. It costs far less than keeping replicas running.",
+    },
+    {
+      twist: "The image store must also survive a zone failure in the main region without any failover.",
+      affects: ["blobs"],
+      answer: "Move from RA-GRS to RA-GZRS. It adds zone redundancy in the primary region, then copies to the paired region with read access. It costs more than RA-GRS.",
+    },
+  ],
+  review: [
+    {
+      node: "sql",
+      text: "A failover group for the SQL databases keeps the same listener after the region fails over.",
+    },
+    {
+      node: "zone",
+      text: "Zone-redundant services meet the regional outage target because zones are far apart.",
+      flaw: { why: "Zones sit inside one region. If the region is lost, every zone is lost with it.", fix: "Add a second region with replication or a failover group." },
+    },
+    {
+      node: "oops",
+      text: "After a bad import, the team fails the database over to the paired region to undo it.",
+      flaw: { why: "The failover copy already holds the bad data, since replication copies mistakes.", fix: "Use point-in-time restore to a moment before the import." },
+    },
+    { node: "vms", text: "Site Recovery with a recovery plan brings a multi-tier VM app back in order after a regional outage." },
+    {
+      node: "cold",
+      text: "The cold-standby workload relies on blob soft delete alone for regional disaster recovery.",
+      flaw: { why: "Soft delete recovers deleted items in the same account. It does not help when the region is lost.", fix: "Keep backups in a geo-redundant vault and restore in the paired region." },
+    },
+  ],
+};

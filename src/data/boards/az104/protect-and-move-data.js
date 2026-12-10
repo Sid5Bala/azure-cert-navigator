@@ -1,0 +1,91 @@
+export default {
+  id: "protect-and-move-data",
+  num: 6,
+  domain: "storage",
+  layout: "list",
+  title: "Protect and move data",
+  tagline: "Which storage feature or tool fits the job?",
+  brief:
+    "Wingtip keeps its files in Azure Storage and had three bad weeks: a deleted container, an overwritten report and a lost share file. Match each need to the one feature or tool that solves it.",
+  requirements: [
+    "Each need gets the one feature built for it",
+    "Recovery features must be on before the mistake",
+    "Pick scripted tools for repeat jobs, GUI for browsing",
+  ],
+  nodes: [
+    { id: "soft", role: "Someone deleted a whole container. Bring it back.", hint: "A recycle bin for deleted blobs and containers, with a retention period." },
+    { id: "ver", role: "Keep every earlier copy of a report and roll back a bad edit", hint: "Each overwrite quietly saves the previous copy as its own version." },
+    { id: "snap", role: "Restore one file on an SMB share to how it was yesterday", hint: "A read-only, point-in-time copy of a file share." },
+    { id: "life", role: "Move blobs to Cool after 30 days and delete them after a year", hint: "Rules that act on blobs by age, with no scripts to run." },
+    { id: "repl", role: "Copy new blobs from this container to another account on its own", hint: "Asynchronous copy of block blobs between two storage accounts." },
+    { id: "copy", role: "Run a nightly script that copies a file server into Blob", hint: "A command-line tool for bulk copy and sync that you can schedule." },
+    { id: "gui", role: "Browse containers and make a SAS link by clicking, no script", hint: "A desktop app with a point-and-click view of storage accounts." },
+  ],
+  cards: {
+    "blob-soft-delete": { short: "Soft delete", name: "Blob and container soft delete", what: "Keeps deleted blobs and containers for 1 to 365 days so they can be undeleted.", icon: "blob" },
+    "blob-versioning": { short: "Blob versioning", what: "Keeps the previous version of a blob on every overwrite or delete. Restore by promoting a version.", icon: "blob" },
+    "share-snapshot": { short: "Share snapshot", name: "Azure Files share snapshot", what: "Read-only, incremental point-in-time copy of a file share. Up to 200 per share.", icon: "files" },
+    lifecycle: { short: "Lifecycle rule", name: "Lifecycle management", what: "Rules that tier blobs to Cool, Cold or Archive, or delete them, by age or last access.", icon: "blob" },
+    "object-replication": { short: "Object replication", what: "Asynchronous copy of block blobs between two accounts, by container rule.", icon: "storage-account" },
+    "storage-explorer": { short: "Storage Explorer", name: "Azure Storage Explorer", what: "Desktop app to browse, upload and manage storage. It uses AzCopy underneath.", icon: "storage-account" },
+    "kerberos-files": { short: "Kerberos for Files", name: "Identity-based access for Azure Files", what: "Lets domain or Entra Kerberos identities open an SMB share with their own sign-in.", icon: "files" },
+  },
+  slots: {
+    soft: "blob-soft-delete",
+    ver: "blob-versioning",
+    snap: "share-snapshot",
+    life: "lifecycle",
+    repl: "object-replication",
+    copy: "azcopy",
+    gui: "storage-explorer",
+  },
+  notes: {
+    soft: "Container soft delete holds a deleted container for the retention period. Versioning cannot bring back a whole container.",
+    ver: "With versioning on, every overwrite keeps the old copy. You restore by promoting that version.",
+    snap: "A share snapshot holds the whole share at one moment. Browse it and copy back just the file you need.",
+    life: "A lifecycle policy tiers and deletes blobs by age on its own. Nobody has to write or run a job.",
+    repl: "Object replication copies block blobs to a second account on its own. It needs versioning on both accounts and change feed on the source.",
+    copy: "AzCopy is a command-line tool, so it fits scripts and schedules. Sign in with azcopy login or add a SAS.",
+    gui: "Storage Explorer is the point-and-click choice for browsing data and creating SAS links.",
+  },
+  decoys: [
+    { card: "kerberos-files", why: "Identity-based access decides who can open an Azure Files share over SMB. It does not keep copies, so it recovers nothing." },
+    { card: "data-box", why: "Data Box moves data offline on a shipped device. A nightly copy over the network is a scripted AzCopy job, not a one-off shipment." },
+  ],
+  trap: "Soft delete, versioning and snapshots only help if they were switched on BEFORE the mistake. They do not rescue data that is already gone.",
+  takeaways: [
+    "Deleted container = soft delete. Overwritten blob = versioning.",
+    "Azure Files recovery = share snapshots. Soft delete there is share-level only.",
+    "Scripted copy = AzCopy. Point-and-click = Storage Explorer.",
+  ],
+  curveballs: [
+    {
+      twist: "The solution must also keep deleted containers for 30 days.",
+      affects: ["soft"],
+      answer: "Only the soft delete setting changes: set its retention to 30 days. Retention can be 1 to 365 days and the default is 7. Nothing else on the board moves.",
+    },
+    {
+      twist: "The account must now become a Data Lake Storage Gen2 account with a hierarchical namespace.",
+      affects: ["ver", "repl"],
+      answer: "Blob versioning is not supported with a hierarchical namespace, and object replication needs versioning, so neither can be used. Plan another way to recover and copy data.",
+    },
+  ],
+  review: [
+    {
+      node: "repl",
+      text: "Object replication runs with versioning on both accounts and change feed on the source.",
+    },
+    {
+      node: "snap",
+      text: "Share soft delete is on, so staff can restore one file from yesterday.",
+      flaw: { why: "Share soft delete recovers a whole deleted share, not a single file.", fix: "Take share snapshots, or use Azure Backup for the share." },
+    },
+    { node: "life", text: "A lifecycle rule tiers blobs to Cool after 30 days and deletes old versions after a year." },
+    {
+      node: "soft",
+      text: "Container soft delete retention is set to 400 days to be safe.",
+      flaw: { why: "Soft delete retention allows 1 to 365 days only.", fix: "Set a retention of 365 days or less." },
+    },
+    { node: "copy", text: "The nightly script signs in with azcopy login, so no SAS token is stored in it." },
+  ],
+};

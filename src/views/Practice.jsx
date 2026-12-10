@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStored, keys } from "../lib/storage.js";
+import { go, link } from "../lib/route.js";
 import { quizId, drillId } from "../lib/progress.js";
 import { buildDeck, DECK_CATEGORIES, MASTERED_BOX, MAX_BOX } from "../lib/deck.js";
 import { matches, pct, shuffle } from "../lib/text.js";
@@ -22,12 +23,19 @@ const inQuizFilter = (q, filter) => (filter === "all" ? true : filter.startsWith
 
 /* ---------------- Quiz ---------------- */
 
-function Quiz({ exam, params }) {
+// `quick` skips the setup screen: five questions, the ones you missed first, then ones you have not seen.
+export function Quiz({ exam, params, quick = false }) {
   const [history, setHistory] = useStored(keys.quiz(exam.id), {});
   const [domain, setDomain] = useState(quizChips(exam).some((c) => c.id === params.get("domain")) ? params.get("domain") : "all");
   const [mode, setMode] = useState("all");
   const [size, setSize] = useState("10");
-  const [run, setRun] = useState(null); // { list, i, picked, results }
+  const quickList = () => {
+    const qs = exam.quiz.filter((q) => inQuizFilter(q, domain));
+    const seen = (q) => history[quizId(q)];
+    return [...shuffle(qs.filter((q) => seen(q) && !seen(q).last)), ...shuffle(qs.filter((q) => !seen(q))), ...shuffle(qs.filter((q) => seen(q)?.last))].slice(0, 5);
+  };
+  const newRun = (list) => ({ list, i: 0, picked: null, results: [] });
+  const [run, setRun] = useState(() => (quick ? newRun(quickList()) : null)); // { list, i, picked, results }
 
   const pool = useMemo(() => {
     let qs = exam.quiz.filter((q) => inQuizFilter(q, domain));
@@ -123,10 +131,19 @@ function Quiz({ exam, params }) {
           <Ring value={pct(score, run.results.length)} size={84} />
           <div>
             <h1 style={{ fontSize: 22 }}>{score} / {run.results.length} correct</h1>
-            <p className="muted small" style={{ marginTop: 4 }}>{pct(score, run.results.length) >= 70 ? "Above the 700/1000 pass line — keep it there." : "Below the pass line — review the misses below, then retry them."}</p>
+            <p className="muted small" style={{ marginTop: 4 }}>{wrong.length ? "The ones you missed are below. They come back first next time." : "Clean round."}</p>
             <div className="row" style={{ marginTop: 12 }}>
-              {wrong.length > 0 && <button className="btn primary" onClick={() => start(wrong.map((w) => w.q))}>Retry {wrong.length} missed</button>}
-              <button className="btn" onClick={() => setRun(null)}>New quiz</button>
+              {quick ? (
+                <>
+                  <button className="btn primary" onClick={() => setRun(newRun(quickList()))}>Another 5</button>
+                  <a className="btn" href={link(exam.id)}>Back to boards</a>
+                </>
+              ) : (
+                <>
+                  {wrong.length > 0 && <button className="btn primary" onClick={() => start(wrong.map((w) => w.q))}>Retry {wrong.length} missed</button>}
+                  <button className="btn" onClick={() => setRun(null)}>New quiz</button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -156,7 +173,7 @@ function Quiz({ exam, params }) {
         <span className="small faint">Question {run.i + 1} of {run.list.length}</span>
         <div className="row" style={{ gap: 6 }}>
           {dom && <Pill color={dom.color}>{dom.short}</Pill>}
-          <button className="btn ghost sm" onClick={() => setRun(null)}>End</button>
+          <button className="btn ghost sm" onClick={() => (quick ? go(`${exam.id}/drill`) : setRun(null))}>End</button>
         </div>
       </div>
       <Progress value={pct(run.i + (done ? 1 : 0), run.list.length)} />
@@ -222,7 +239,7 @@ function DrillCard({ d, exam, status, onMark, q }) {
   );
 }
 
-function Drills({ exam, params }) {
+export function Drills({ exam, params }) {
   const [state, setState] = useStored(keys.drills(exam.id), {});
   const [q, setQ] = useState(params.get("q") || "");
   const [domain, setDomain] = useState(params.get("domain") && exam.domains.some((d) => d.id === params.get("domain")) ? params.get("domain") : "all");
@@ -277,11 +294,13 @@ function order(cards, mode, boxes) {
   return shuffle(cards).sort((a, b) => rank(a) - rank(b));
 }
 
-function Flashcards({ exam }) {
+// `fixedCat` locks the deck to one category and `limit` turns it into a short round with an end.
+export function Flashcards({ exam, fixedCat = null, limit = 0 }) {
   const deck = useMemo(() => buildDeck(exam), [exam]);
   const [boxes, setBoxes] = useStored(keys.cards(exam.id), {});
-  const [cat, setCat] = useState("all");
+  const [cat, setCat] = useState(fixedCat || "all");
   const [mode, setMode] = useState("smart");
+  const [round, setRound] = useState({ seen: 0, good: 0 });
   const [seed, setSeed] = useState(0);
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -302,6 +321,7 @@ function Flashcards({ exam }) {
     (good) => {
       if (!card) return;
       setBoxes((b) => ({ ...b, [card.id]: good ? Math.min(MAX_BOX, (b[card.id] || 0) + 1) : 0 }));
+      setRound((r) => ({ seen: r.seen + 1, good: r.good + (good ? 1 : 0) }));
       move(1);
     },
     [card, setBoxes, move]
@@ -324,17 +344,33 @@ function Flashcards({ exam }) {
 
   const reset = (fn) => { fn(); setI(0); setFlipped(false); };
   const box = card ? boxes[card.id] : undefined;
+  const roundSize = limit ? Math.min(limit, list.length) : 0;
+
+  // A short round has an end: show the score and offer another.
+  if (limit && roundSize > 0 && round.seen >= roundSize) {
+    return (
+      <div className="round-done">
+        <Ring value={pct(round.good, round.seen)} size={84} />
+        <h1>{round.good} of {round.seen} got it</h1>
+        <p className="muted">The ones you marked Again come back first next round.</p>
+        <div className="row" style={{ justifyContent: "center" }}>
+          <button className="btn primary" onClick={() => { setRound({ seen: 0, good: 0 }); reset(() => setSeed((n) => n + 1)); }}>Another round</button>
+          <a className="btn" href={link(exam.id)}>Back to boards</a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>Flashcards</h1>
-          <p>Spaced repetition: “Got it” moves a card up a box, “Again” sends it back. Smart order shows your weakest cards first.</p>
+          <h1>{fixedCat === "triggers" ? "Exam says…" : "Flashcards"}</h1>
+          <p>{fixedCat === "triggers" ? "Read the exam wording, say the answer, then flip." : "Got it moves a card up a box. Again sends it back. Weakest cards come first."}</p>
         </div>
-        <Pill tone="ok">{mastered}/{deck.length} mastered</Pill>
+        {limit ? <Pill tone="neutral">{Math.min(round.seen + 1, roundSize)} of {roundSize}</Pill> : <Pill tone="ok">{mastered}/{deck.length} mastered</Pill>}
       </div>
-      <div className="stack" style={{ gap: 8, marginBottom: 16 }}>
+      <div className="stack" style={{ gap: 8, marginBottom: 16, display: limit ? "none" : undefined }}>
         <Chips items={DECK_CATEGORIES.filter((c) => counts[c.id] > 0).map((c) => ({ id: c.id, label: `${c.label} ${counts[c.id]}` }))} value={cat} onChange={(v) => reset(() => setCat(v))} />
         <Chips items={[{ id: "smart", label: "Smart (weak first)" }, { id: "shuffle", label: "Shuffled" }, { id: "weak", label: "Missed only" }]} value={mode} onChange={(v) => reset(() => setMode(v))} />
       </div>
@@ -343,7 +379,7 @@ function Flashcards({ exam }) {
         <Empty title="No cards here">{mode === "weak" ? "Cards you mark “Again” collect here." : "Pick another category."}</Empty>
       ) : (
         <div style={{ maxWidth: 680, margin: "0 auto" }}>
-          <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+          <div className="row" style={{ justifyContent: "space-between", marginBottom: 8, display: limit ? "none" : undefined }}>
             <span className="small faint">Card {(i % list.length) + 1} of {list.length}</span>
             <span className="small faint">{box == null ? "New" : `Box ${box}/${MAX_BOX}`}</span>
           </div>

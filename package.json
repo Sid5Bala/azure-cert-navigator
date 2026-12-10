@@ -1,17 +1,19 @@
 {
   "name": "azure-cert-navigator",
   "private": true,
-  "version": "2.0.0",
-  "description": "Offline-first study PWA for Microsoft AZ-104, AZ-305 and AI-103",
+  "version": "3.0.0",
+  "description": "Tap-to-build study boards for Microsoft AZ-104, AZ-305 and AI-103. Offline-first PWA.",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "npm run validate && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "validate": "node scripts/validate-data.mjs",
-    "icons": "python scripts/make-icons.py"
+    "validate": "node scripts/validate-data.mjs && node scripts/validate-boards.mjs",
+    "icons": "node scripts/pick-icons.mjs",
+    "icons:app": "python scripts/make-icons.py"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

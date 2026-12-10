@@ -1,0 +1,91 @@
+export default {
+  id: "pick-the-redundancy",
+  num: 4,
+  domain: "storage",
+  layout: "list",
+  title: "Pick the redundancy",
+  tagline: "Zone, region, readable copy: three questions, six answers.",
+  brief:
+    "Litware is creating six general-purpose v2 storage accounts. Each one has a different promise to keep when something fails. Pick the cheapest redundancy option that still keeps the promise.",
+  requirements: [
+    "Each account survives exactly the failure its row names",
+    "Read access to the secondary only where the row asks for it",
+    "Choose the lowest-cost option that meets the row",
+  ],
+  nodes: [
+    { id: "lrs", role: "Re-creatable test data. No zone or region protection needed", hint: "Three copies in a single datacenter are enough. Nothing more was asked for." },
+    { id: "zrs", role: "Survive a zone outage. Data must never leave the region", hint: "Stays online when one zone goes dark, with every copy inside the primary region." },
+    { id: "grs", role: "Survive a region outage. Zones not needed, no secondary reads", hint: "A copy in a second region, used only after a failover. No zone spread in the primary." },
+    { id: "ra-grs", role: "Survive a region outage. Zones not needed, readable secondary", hint: "A copy in a second region that apps can read at any time, not just after a failover. No zone spread." },
+    { id: "gzrs", role: "Survive zone and region outages. No secondary reads", hint: "Stays online through a zone outage with no failover, and keeps a copy in a second region for later." },
+    { id: "ra-gzrs", role: "Survive zone and region outages. Readable secondary", hint: "Zone spread in the primary, a copy in a second region, and that copy is readable at any time." },
+  ],
+  cards: {
+    lrs: { short: "LRS", name: "Locally redundant storage", what: "Three copies in one datacenter. Survives a disk or rack failure, nothing bigger.", icon: "storage-account" },
+    zrs: { short: "ZRS", name: "Zone-redundant storage", what: "Three copies across three availability zones in one region.", icon: "storage-account" },
+    grs: { short: "GRS", name: "Geo-redundant storage", what: "LRS in the primary region plus LRS in a secondary region. The secondary cannot be read until failover.", icon: "storage-account" },
+    "ra-grs": { short: "RA-GRS", name: "Read-access geo-redundant storage", what: "GRS plus a read-only endpoint on the secondary region that works at any time.", icon: "storage-account" },
+    gzrs: { short: "GZRS", name: "Geo-zone-redundant storage", what: "ZRS in the primary region plus LRS in a secondary region. The secondary cannot be read until failover.", icon: "storage-account" },
+    "ra-gzrs": { short: "RA-GZRS", name: "Read-access geo-zone-redundant storage", what: "GZRS plus a read-only endpoint on the secondary region that works at any time.", icon: "storage-account" },
+    "archive-tier": { short: "Archive tier", what: "The cheapest access tier for blobs. Data is offline and takes hours to rehydrate.", icon: "blob" },
+    "blob-snapshot": { short: "Blob snapshot", what: "A manual, read-only, point-in-time copy of one blob, kept in the same account.", icon: "blob" },
+    "blob-soft-delete": { short: "Blob soft delete", what: "Keeps deleted blobs for a retention period so they can be undeleted.", icon: "blob" },
+  },
+  slots: { lrs: "lrs", zrs: "zrs", grs: "grs", "ra-grs": "ra-grs", gzrs: "gzrs", "ra-gzrs": "ra-gzrs" },
+  notes: {
+    lrs: "LRS keeps three copies in one datacenter. It is the cheapest option, and fine when the data can be re-created.",
+    zrs: "ZRS spreads three copies over three zones of one region. A zone can fail and nothing ever leaves the region.",
+    grs: "GRS adds an LRS copy in a second region. That copy can be read only after a failover.",
+    "ra-grs": "RA-GRS is GRS plus a read-only secondary endpoint that is always on.",
+    gzrs: "GZRS is ZRS in the primary plus an LRS copy in a second region: zone and region protection together.",
+    "ra-gzrs": "RA-GZRS is GZRS plus an always-on read-only secondary endpoint. It is the most resilient of the six.",
+  },
+  decoys: [
+    { card: "archive-tier", why: "Archive is an access tier. It changes price and retrieval time, not how many copies exist or where they are kept." },
+    { card: "blob-snapshot", why: "A snapshot lives in the same account as the blob. It guards against a bad change, not against a zone or region outage." },
+    { card: "blob-soft-delete", why: "Soft delete lets you undo a deletion. It keeps no copy anywhere else, so an outage takes it down together with the account." },
+  ],
+  trap: "GRS and GZRS copy data to a second region, but you cannot read that copy until a failover. Reading it at any time needs the RA- version.",
+  takeaways: [
+    "Z = zones in the primary. G = a second region. RA = read that second region at any time.",
+    "LRS and ZRS keep every copy in one region. The G options do not.",
+    "Azure Files has no RA- options. Archive tier works only with LRS, GRS and RA-GRS.",
+  ],
+  curveballs: [
+    {
+      twist: "The test data account must now also survive a zone outage, and the change must cause no downtime.",
+      affects: ["lrs"],
+      answer: "Move it from LRS to ZRS with a conversion, which you request in the portal. Adding zones is a conversion, not an instant switch: it usually starts within 72 hours, has no completion SLA and causes no downtime.",
+    },
+    {
+      twist: "The account that survives zone and region outages with no secondary reads must also keep old blobs in the Archive tier.",
+      affects: ["gzrs"],
+      answer: "Archive is not supported on ZRS, GZRS or RA-GZRS. Either keep the old blobs in Cold on GZRS, or drop to GRS and give up zone protection in the primary. One account cannot have both.",
+    },
+    {
+      twist: "The two accounts with a readable secondary will hold Azure file shares instead of blobs.",
+      affects: ["ra-grs", "ra-gzrs"],
+      answer: "Azure Files does not support RA-GRS or RA-GZRS. The shares get GRS or GZRS, and the copy in the second region can be used only after a failover. The always-readable promise cannot be kept for file shares.",
+    },
+  ],
+  review: [
+    {
+      node: "gzrs",
+      text: "The account uses GZRS so that a reporting app can read from the secondary region during normal operations.",
+      flaw: { why: "Without read access, the secondary endpoint is unavailable until a failover.", fix: "Use RA-GZRS." },
+    },
+    { node: "zrs", text: "The account uses ZRS. One availability zone fails and the app keeps reading and writing." },
+    {
+      node: "lrs",
+      text: "A zone outage must be survived, so the team chose LRS because it keeps three copies of the data.",
+      flaw: { why: "All three LRS copies sit in one datacenter, so a zone outage can take out every copy at once.", fix: "Use ZRS." },
+    },
+    { node: "grs", text: "An LRS account was changed to GRS by switching its redundancy setting. No new account and no copy job were needed." },
+    {
+      node: "ra-grs",
+      text: "The app reads from the RA-GRS secondary endpoint and expects every write to appear there immediately.",
+      flaw: { why: "Replication to the secondary region is asynchronous, so the secondary can lag behind the primary.", fix: "Check the Last Sync Time, or read from the primary when the data must be current." },
+    },
+    { node: "grs", text: "After an unplanned failover of the GRS account, the team finds it is LRS in the new primary region." },
+  ],
+};

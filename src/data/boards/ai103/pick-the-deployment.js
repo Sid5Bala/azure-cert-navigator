@@ -1,0 +1,98 @@
+export default {
+  id: "pick-the-deployment",
+  num: 2,
+  domain: "plan",
+  layout: "list",
+  title: "Pick the deployment type",
+  tagline: "Residency picks the scope. Traffic shape picks the billing.",
+  brief:
+    "Litware runs six AI workloads on one Foundry resource, all on the same deployment type because it was the default. Give each workload the type that fits its residency rule, its traffic and its budget.",
+  requirements: [
+    "Honor every rule about where prompts may be processed",
+    "Pay per token unless the traffic is steady or can wait",
+    "Never pay full price for work that nobody is waiting on",
+  ],
+  nodes: [
+    { id: "default", role: "Live chat, no residency rule: newest models, lowest price", hint: "Pay per token. Requests may be processed in any Azure region." },
+    { id: "eu", role: "Bursty chat: use capacity across the EU, never outside it", hint: "Pay per token. Routing may use the whole zone for more quota, but must never leave it." },
+    { id: "steady", role: "Steady high volume that needs predictable latency", hint: "Capacity is reserved ahead of time, so latency does not swing with everyone else's load." },
+    { id: "night", role: "Two million summaries overnight at about half the price", hint: "Nobody is waiting. The requests go in as one file and the results are due within a day." },
+    { id: "ft", role: "Test a fine-tuned model for a day, as cheaply as possible", hint: "A short evaluation only. No SLA is needed, and the deployment may vanish afterwards." },
+    { id: "geo", role: "Low, bursty traffic processed inside one Azure geography", hint: "Pay per token. Prompts must be processed in the same geography as the resource." },
+  ],
+  cards: {
+    "global-standard": { short: "Global Standard", what: "Pay per token. Processed in any Azure region. Highest default quota.", icon: "foundry-models" },
+    "datazone-standard": { short: "Data Zone Standard", what: "Pay per token. Processing stays inside one data zone, such as the EU or the US.", icon: "foundry-models" },
+    standard: { short: "Standard (regional)", name: "Standard", what: "Pay per token. Processing stays inside the resource's Azure geography.", icon: "foundry-models" },
+    provisioned: { short: "Provisioned (PTU)", name: "Provisioned throughput", what: "Reserved capacity bought as provisioned throughput units. Lower, steadier latency.", icon: "foundry-models" },
+    "global-batch": { short: "Global Batch", what: "An asynchronous file of requests at about half price, with a 24-hour target.", icon: "foundry-models" },
+    developer: { short: "Developer", what: "For evaluating fine-tuned models only. 24-hour lifetime and no SLA.", icon: "foundry-models" },
+    "managed-compute": { short: "Managed compute", what: "Dedicated VMs billed by the hour, for open-source or custom model weights.", icon: "vm" },
+    "model-router": { short: "Model router", what: "One deployment that sends each prompt to the best-suited underlying model.", icon: "foundry-models" },
+    "instant-access": { short: "Instant access", name: "Instant access (preview)", what: "Call supported catalog models by name with no deployment at all." },
+  },
+  slots: {
+    default: "global-standard",
+    eu: "datazone-standard",
+    steady: "provisioned",
+    night: "global-batch",
+    ft: "developer",
+    geo: "standard",
+  },
+  notes: {
+    default: "Global Standard is the default start: new models arrive there first, at the lowest price and with the highest default quota.",
+    eu: "Data Zone Standard routes across the regions of one data zone, here the EU, and never outside it. Its default quota beats a single geography.",
+    steady: "Provisioned throughput reserves capacity in PTUs, so latency stays steady. Above 100% utilization it returns 429, so plan for overflow.",
+    night: "Global Batch takes one file of requests at about 50% off with a 24-hour target. Its enqueued quota is separate from online traffic.",
+    ft: "Developer exists only to evaluate fine-tuned models. It is deleted after 24 hours and has no SLA or residency guarantee.",
+    geo: "Standard is the regional type: prompts are processed inside the resource's Azure geography. It suits low to medium, bursty volume.",
+  },
+  decoys: [
+    { card: "managed-compute", why: "Managed compute rents dedicated VMs by the hour for open-source or custom weights. It is a different hosting option, not one of these deployment types." },
+    { card: "model-router", why: "Model router chooses which model answers each prompt. It does not decide where prompts are processed or how capacity is billed." },
+    { card: "instant-access", why: "Instant access (preview) lets you try supported catalog models with no deployment. It is for prototyping and is not a deployment type." },
+  ],
+  trap: "Data at rest stays in your geography for every type. Residency questions ask where prompts are PROCESSED: anywhere, one data zone or one geography.",
+  takeaways: [
+    "Start at Global Standard. Move only for residency, steady throughput or batch savings.",
+    "Residency picks the scope. Traffic shape picks the billing.",
+    "Developer is only for testing fine-tuned models: 24 hours, no SLA.",
+  ],
+  curveballs: [
+    {
+      twist: "The overnight summaries must now also be processed only inside the EU.",
+      affects: ["night"],
+      answer: "Only that row changes: Data Zone Batch in an EU region. It is still an asynchronous file at about half price with a 24-hour target, but processing stays in the EU data zone. Global Batch may process anywhere.",
+    },
+    {
+      twist: "The steady workload now peaks above its reserved capacity for one hour a day, and callers see 429 errors.",
+      affects: ["steady"],
+      answer: "Keep the provisioned deployment for the baseline and send the overflow to a standard deployment, through spillover or a gateway fallback. Sizing the PTUs for a one-hour peak would leave that capacity idle for the rest of the day.",
+    },
+    {
+      twist: "The EU chat workload grows into steady high volume and now needs predictable latency as well.",
+      affects: ["eu"],
+      answer: "Move that row to Data Zone Provisioned: the same EU processing boundary, but with reserved PTUs instead of pay per token. Residency chose the scope, and the new traffic shape changes only the billing.",
+    },
+  ],
+  review: [
+    {
+      node: "eu",
+      text: "The EU chatbot runs on Global Standard, because the resource and its stored data are in France Central.",
+      flaw: { why: "Data at rest stays in the geography, but Global Standard may process prompts in any Azure region.", fix: "Use Data Zone Standard in an EU region." },
+    },
+    { node: "night", text: "The nightly job runs on Global Batch, so it draws on enqueued-token quota and leaves the chat deployment's quota alone." },
+    {
+      node: "ft",
+      text: "The fine-tuned model passed its test, so it stays on the Developer deployment to serve production.",
+      flaw: { why: "A Developer deployment is deleted after 24 hours and has no SLA.", fix: "Redeploy the fine-tuned model on a standard or provisioned type for production." },
+    },
+    { node: "steady", text: "The provisioned deployment carries the baseline, and requests above 100% utilization spill over to a standard deployment." },
+    {
+      node: "geo",
+      text: "The low-volume regional workload was moved to provisioned throughput to make sure it stays in its geography.",
+      flaw: { why: "Residency comes from the scope, not from PTUs. Reserved capacity for spiky, low traffic costs more than pay per token.", fix: "Keep Standard. It already processes inside the geography." },
+    },
+    { node: "default", text: "The live chat app on Global Standard retries 429 responses with exponential backoff and honors the retry-after header." },
+  ],
+};

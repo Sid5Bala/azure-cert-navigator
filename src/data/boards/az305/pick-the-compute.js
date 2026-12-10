@@ -1,0 +1,90 @@
+export default {
+  id: "pick-the-compute",
+  num: 12,
+  domain: "infra",
+  layout: "list",
+  title: "Pick the compute",
+  tagline: "Seven workloads, seven hosts. Run the least that still fits.",
+  brief:
+    "Fabrikam is moving seven workloads to Azure, and the first draft put every one of them on VMs. For each workload, pick the host that meets the need with the least to run.",
+  requirements: [
+    "Each workload gets the simplest host that meets its need",
+    "Take on an OS or a cluster only when the workload demands it",
+    "Bursty work pays nothing while it is idle",
+  ],
+  nodes: [
+    { id: "legacy", role: "Legacy app: vendor installer needs admin rights on the OS", hint: "Full control of the operating system. You patch it yourself." },
+    { id: "api", role: "Always-on web API: test in staging, then swap it live", hint: "Managed web hosting with a live staging copy. No OS to patch." },
+    { id: "event", role: "A few lines of code that run when a queue message arrives", hint: "Runs on a trigger for a few seconds, then the bill stops." },
+    { id: "micro", role: "Container microservices: scale to zero, no cluster to manage", hint: "Containers that scale on HTTP or queue load, with the orchestrator hidden from you." },
+    { id: "k8s", role: "Platform team needs the Kubernetes API, Helm and operators", hint: "Full orchestrator control. You run the node pools and the upgrades." },
+    { id: "render", role: "Render 50,000 independent frames overnight, cheaply", hint: "Queues thousands of tasks, runs them across a pool of machines and retries the failures." },
+    { id: "one", role: "One container, run once on demand, nothing to orchestrate", hint: "Starts a single container in seconds and bills per second. No environment, no scaling." },
+  ],
+  slots: {
+    legacy: "vm",
+    api: "app-service",
+    event: "functions",
+    micro: "container-apps",
+    k8s: "aks",
+    render: "batch",
+    one: "aci",
+  },
+  notes: {
+    legacy: "Admin rights on the OS means a virtual machine. It is the only host here that hands you the operating system, and the patching with it.",
+    api: "App Service is managed web hosting. Deployment slots, on the Standard tier and up, give the staging copy and the swap.",
+    event: "Functions run code on a trigger and bill per execution. Flex Consumption is the recommended serverless plan.",
+    micro: "Container Apps scales containers with KEDA, down to zero. Kubernetes is underneath, but you never touch it.",
+    k8s: "Needing the Kubernetes API itself is the reason to choose AKS. Azure runs the control plane; you run node pools and upgrades.",
+    render: "Batch schedules the tasks, manages the VM pool and retries failures. Spot VMs in the pool cut the cost of interruptible work.",
+    one: "Container Instances runs one container group with no orchestrator and bills per second. Ideal for a short one-off job.",
+  },
+  decoys: [
+    { card: "logic-apps", why: "Logic Apps is a low-code workflow engine with connectors. It orchestrates steps between systems. It does not host your code or your containers." },
+    { card: "static-web-apps", why: "Static Web Apps serves a static front end with a small serverless API. It is not a host for an always-on web API with deployment slots." },
+    { card: "databricks", why: "Databricks is Spark for data engineering and analytics. Rendering frames is plain compute, not data processing, so it needs a job scheduler on VMs." },
+  ],
+  trap: "AKS is not the default for containers. Pick it only when you need the Kubernetes API. Otherwise Container Apps, or Container Instances for one simple container.",
+  takeaways: [
+    "OS access = VM. Web app or API = App Service. Trigger-driven code = Functions.",
+    "One container = Container Instances. Microservices = Container Apps. Kubernetes API = AKS.",
+    "Thousands of parallel tasks on VM pools = Batch, with Spot VMs for cost.",
+  ],
+  curveballs: [
+    {
+      twist: "The solution must also run the web API single-tenant, inside the company's own virtual network, to satisfy a regulator.",
+      affects: ["api"],
+      answer: "Only the API host changes: App Service Environment v3, which is single-tenant App Service deployed into your VNet on Isolated v2 plans. Slots and the developer experience stay the same. You pay a lot more for the isolation.",
+    },
+    {
+      twist: "The single container must now run every night on a schedule, and once for each message that lands on a queue.",
+      affects: ["one"],
+      answer: "Move it to a Container Apps job. Jobs run a container to completion on a manual, schedule (cron) or event trigger such as queue depth. Container Instances has no scheduler or event trigger of its own.",
+    },
+    {
+      twist: "The queue handler must also finish jobs that take 20 minutes, and reach a database through a private endpoint.",
+      affects: ["event"],
+      answer: "Still Functions, but the plan now matters. Flex Consumption (or Premium) has VNet integration and a 30 minute default timeout with no fixed maximum. The legacy Consumption plan stops at 10 minutes and has no VNet integration.",
+    },
+  ],
+  review: [
+    {
+      node: "micro",
+      text: "The microservices run on AKS with KEDA, because Container Apps cannot scale on queue length.",
+      flaw: { why: "Container Apps has KEDA built in and scales on queue length, down to zero. AKS adds node pools and upgrades that nobody asked for.", fix: "Use Container Apps with a queue scale rule and a minimum of 0 replicas." },
+    },
+    { node: "render", text: "The render pool uses Spot VMs, and Batch reruns any task whose node is evicted." },
+    {
+      node: "legacy",
+      text: "The legacy Windows app was packaged as a Windows container and deployed to Container Apps to avoid patching.",
+      flaw: { why: "Container Apps runs Linux containers only, and the vendor installer still needs admin rights on an OS.", fix: "Keep the app on a virtual machine." },
+    },
+    { node: "api", text: "The web API is deployed as a custom container on App Service and still uses deployment slots." },
+    {
+      node: "one",
+      text: "The one-off job runs in Container Instances, with an autoscale rule that adds containers as a queue grows.",
+      flaw: { why: "Container Instances has no autoscale and no orchestrator. Something else has to start each container group.", fix: "If the job must scale on a queue, use a Container Apps job with an event trigger." },
+    },
+    { node: "event", text: "The functions run on Flex Consumption with one always-ready instance to avoid cold starts." },
+  ],
+};

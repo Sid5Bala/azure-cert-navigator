@@ -1,0 +1,205 @@
+/* Drafting-table look, matching TriCloud Blueprint. Light = vellum, dark = blueprint. Cards are always warm white. */
+
+:root {
+  color-scheme: light;
+  --paper: #e9eef8;
+  --grid: rgba(47, 77, 147, 0.07);
+  --grid-major: rgba(47, 77, 147, 0.12);
+  --ink: #14244f;
+  --ink-2: #4c5c84;
+  --line: #2f4d93;
+  --line-soft: rgba(47, 77, 147, 0.32);
+  --hatch: rgba(47, 77, 147, 0.14);
+  --panel: #f6f8fd;
+  --panel-2: #ffffff;
+  --card: #fffdf7;
+  --card-ink: #1a2240;
+  --card-ink-2: #5a6380;
+  --marker: #ffd23f;
+  --marker-ink: #382c00;
+  --good: #188a5a;
+  --bad: #d93a40;
+  --focus: #0b57d0;
+  --shadow: 0 1px 0 rgba(20, 36, 79, 0.06), 0 6px 18px rgba(20, 36, 79, 0.08);
+  --shadow-lg: 0 14px 34px rgba(20, 36, 79, 0.16);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --font: "Archivo Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --tabbar: 64px;
+  --accent: #0ea5e9;
+
+  /* Names used by the reference pages */
+  --bg: var(--paper);
+  --surface: var(--panel-2);
+  --surface-2: var(--panel);
+  --surface-3: #dfe6f5;
+  --border: var(--line-soft);
+  --border-soft: rgba(47, 77, 147, 0.16);
+  --text: var(--ink);
+  --text-strong: var(--ink);
+  --muted: var(--ink-2);
+  --faint: #6b7aa3;
+  --ok: var(--good);
+  --ok-soft: rgba(24, 138, 90, 0.1);
+  --bad-soft: rgba(217, 58, 64, 0.08);
+  --warn: #8a5a00;
+  --warn-soft: rgba(255, 210, 63, 0.22);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-ink: color-mix(in srgb, var(--accent) 62%, var(--ink));
+  --code-bg: #eef2fb;
+  --code-text: #14244f;
+  --tk-comment: #6b7aa3;
+  --tk-string: #0f7b3f;
+  --tk-number: #b45309;
+  --tk-keyword: #7c3aed;
+  --tk-func: #1d4ed8;
+  --tk-type: #0e7490;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0f2358;
+    --grid: rgba(160, 190, 255, 0.07);
+    --grid-major: rgba(160, 190, 255, 0.13);
+    --ink: #eef3ff;
+    --ink-2: #aebfe8;
+    --line: #cfe0ff;
+    --line-soft: rgba(207, 224, 255, 0.34);
+    --hatch: rgba(207, 224, 255, 0.12);
+    --panel: #15306f;
+    --panel-2: #1b3a80;
+    --good: #3ccf8e;
+    --bad: #ff7a7f;
+    --focus: #ffd23f;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 8px 22px rgba(3, 10, 30, 0.35);
+    --shadow-lg: 0 16px 38px rgba(3, 10, 30, 0.5);
+    --surface-3: #25478f;
+    --border-soft: rgba(207, 224, 255, 0.16);
+    --faint: #8ea3d6;
+    --ok-soft: rgba(60, 207, 142, 0.14);
+    --bad-soft: rgba(255, 122, 127, 0.12);
+    --warn: #ffd23f;
+    --warn-soft: rgba(255, 210, 63, 0.12);
+    --accent-ink: color-mix(in srgb, var(--accent) 55%, #ffffff);
+    --code-bg: #0b1a44;
+    --code-text: #e4ecff;
+    --tk-comment: #8ea3d6;
+    --tk-string: #86efac;
+    --tk-number: #fbbf24;
+    --tk-keyword: #c4b5fd;
+    --tk-func: #93c5fd;
+    --tk-type: #67e8f9;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f2358;
+  --grid: rgba(160, 190, 255, 0.07);
+  --grid-major: rgba(160, 190, 255, 0.13);
+  --ink: #eef3ff;
+  --ink-2: #aebfe8;
+  --line: #cfe0ff;
+  --line-soft: rgba(207, 224, 255, 0.34);
+  --hatch: rgba(207, 224, 255, 0.12);
+  --panel: #15306f;
+  --panel-2: #1b3a80;
+  --good: #3ccf8e;
+  --bad: #ff7a7f;
+  --focus: #ffd23f;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 8px 22px rgba(3, 10, 30, 0.35);
+  --shadow-lg: 0 16px 38px rgba(3, 10, 30, 0.5);
+  --surface-3: #25478f;
+  --border-soft: rgba(207, 224, 255, 0.16);
+  --faint: #8ea3d6;
+  --ok-soft: rgba(60, 207, 142, 0.14);
+  --bad-soft: rgba(255, 122, 127, 0.12);
+  --warn: #ffd23f;
+  --warn-soft: rgba(255, 210, 63, 0.12);
+  --accent-ink: color-mix(in srgb, var(--accent) 55%, #ffffff);
+  --code-bg: #0b1a44;
+  --code-text: #e4ecff;
+  --tk-comment: #8ea3d6;
+  --tk-string: #86efac;
+  --tk-number: #fbbf24;
+  --tk-keyword: #c4b5fd;
+  --tk-func: #93c5fd;
+  --tk-type: #67e8f9;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px), linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px);
+  background-size:
+    20px 20px,
+    20px 20px,
+    100px 100px,
+    100px 100px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img {
+  display: block;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.15;
+  color: var(--ink);
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+mark {
+  background: color-mix(in srgb, var(--marker) 55%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.muted {
+  color: var(--ink-2);
+}
+.small {
+  font-size: 13px;
+}

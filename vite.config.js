@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 // Emits sw.js with the list of built files so the whole app is precached for offline use.
@@ -10,8 +10,9 @@ function serviceWorker() {
     apply: "build",
     generateBundle(_options, bundle) {
       const files = Object.keys(bundle).filter((f) => !f.endsWith(".map"));
-      const precache = ["./", ...files.map((f) => "./" + f), "./manifest.webmanifest", "./favicon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
-      const version = createHash("sha256").update(files.sort().join("|")).digest("hex").slice(0, 12);
+      const cardIcons = readdirSync("public/icons/azure").map((f) => "./icons/azure/" + f);
+      const precache = ["./", ...files.map((f) => "./" + f), "./manifest.webmanifest", "./favicon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png", ...cardIcons];
+      const version = createHash("sha256").update([...files, ...cardIcons].sort().join("|")).digest("hex").slice(0, 12);
       const source = readFileSync("src/sw.js", "utf8")
         .replaceAll("__VERSION__", version)
         .replaceAll("__PRECACHE__", JSON.stringify(precache));

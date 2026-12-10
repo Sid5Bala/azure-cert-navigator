@@ -1,0 +1,92 @@
+export default {
+  id: "see-and-describe",
+  num: 13,
+  domain: "vision",
+  layout: "list",
+  title: "See and describe",
+  tagline: "Match each visual need to the tool built for it.",
+  brief:
+    "Litware's claims app takes photos, videos and scanned documents from customers. For each need, pick the one tool that fits, and keep hostile uploads out of the agent.",
+  requirements: [
+    "Use the purpose-built tool for each visual need",
+    "Same fields from thousands of files, with confidence",
+    "Treat every upload as untrusted input",
+  ],
+  nodes: [
+    { id: "ask", role: "Describe one photo or answer a question about it", hint: "One image in, free-text answer out. No schema, no batch." },
+    { id: "bulk", role: "Same damage fields, with confidence, from 5,000 photos", hint: "A fixed field schema applied the same way to every image." },
+    { id: "boxes", role: "Draw boxes around each car in a photo", hint: "The result must be pixel coordinates for each detected object." },
+    { id: "clip", role: "Segments, transcript and scene notes from a video", hint: "Time-based output from moving pictures with sound." },
+    { id: "hijack", role: "Text hidden in an upload tries to give the agent orders", hint: "Read the text out of the image, then screen that text for embedded instructions." },
+    { id: "cross", role: "Reason across an invoice and its contract together", hint: "Multi-step analysis over several inputs plus reference data." },
+    { id: "unsafe", role: "Block violent or sexual photos before they are stored", hint: "Scores each picture per harm category with a severity." },
+  ],
+  cards: {
+    "multimodal-model": { short: "Multimodal model", what: "A chat model that accepts images. Ask it to caption or answer questions about one image.", icon: "foundry-models" },
+    "cu-image": { short: "CU image analyzer", name: "Content Understanding image analyzer", what: "Applies a field schema to every image and returns values with confidence scores." },
+    "cu-video": { short: "CU video analyzer", name: "Content Understanding video analyzer", what: "Returns segments, key frames, a transcript and per-segment fields for a video." },
+    "cu-pro": { short: "CU pro mode", name: "Content Understanding pro mode", what: "Reasoning mode (agentic mode in preview) for multi-step analysis across several inputs and reference data." },
+    "shields-indirect": { short: "Prompt Shields: docs", name: "Prompt Shields indirect attack check", what: "Checks content such as documents and extracted text for embedded instructions aimed at the model.", icon: "content-safety" },
+    "shields-user": { short: "Prompt Shields: user", name: "Prompt Shields user prompt check", what: "Detects jailbreak attempts typed into the user's own prompt.", icon: "content-safety" },
+    "image-moderation": { short: "Image moderation", name: "Content Safety image moderation", what: "Scores an image for hate, sexual, violence and self-harm content, each with a severity.", icon: "content-safety" },
+  },
+  slots: {
+    ask: "multimodal-model",
+    bulk: "cu-image",
+    boxes: "ai-vision",
+    clip: "cu-video",
+    hijack: "shields-indirect",
+    cross: "cu-pro",
+    unsafe: "image-moderation",
+  },
+  notes: {
+    ask: "A multimodal chat model handles one-off questions about an image. It is flexible but gives no field schema or confidence.",
+    bulk: "A Content Understanding image analyzer with a field schema gives the same fields every time, with confidence and grounding.",
+    boxes: "Azure Vision detects objects and returns bounding boxes. A chat model describes pictures but is not built for coordinates.",
+    clip: "The video analyzer splits video into segments and adds key frames, transcript and scene descriptions.",
+    hijack: "OCR the image, then run the indirect attack check on the extracted text. Instructions hidden in content are the indirect case.",
+    cross: "Pro mode reasons over several inputs with reference data, so it can check an invoice against its contract.",
+    unsafe: "Image moderation returns a severity per harm category. Your app blocks anything above its threshold.",
+  },
+  decoys: [
+    { card: "shields-user", why: "The user prompt check looks for jailbreaks in what the user types. Hidden text in an uploaded image is the indirect case." },
+    { card: "doc-intelligence", why: "Document Intelligence extracts fields from one document with trained models. It cannot reason across two documents." },
+    { card: "openai", why: "GPT-image models create and edit pictures. They are not the tool for analyzing or moderating an upload." },
+  ],
+  trap: "Hidden instructions in an image are an indirect attack. Extract the text first, then check that text with Prompt Shields for documents.",
+  takeaways: [
+    "One image, free text: multimodal model. Thousands, same fields: Content Understanding.",
+    "Coordinates for objects: Azure Vision. Video: Content Understanding video analyzer.",
+    "Uploads are untrusted: moderate for harm, check extracted text for injected instructions.",
+  ],
+  curveballs: [
+    {
+      twist: "The solution must also pull the claim number from each scanned claim form as a value exactly as printed.",
+      affects: ["bulk"],
+      answer: "Add an extract field. Extract works for documents only, so it suits the scanned form, not the damage photos. The photo analyzer keeps using generate or classify fields.",
+    },
+    {
+      twist: "The solution must also flag any customer video where an adjuster's voice is heard saying a policy number.",
+      affects: ["clip"],
+      answer: "The video analyzer already returns a transcript, so add a generated field for spoken policy numbers. The tool stays the same. Only the field schema grows.",
+    },
+  ],
+  review: [
+    {
+      node: "hijack",
+      text: "Uploaded images go through OCR, and the extracted text is checked for indirect attacks before the agent sees it.",
+    },
+    {
+      node: "bulk",
+      text: "The team sends each of 5,000 photos to a chat model with a free-text prompt, and parses the replies.",
+      flaw: { why: "Free-text replies vary and carry no confidence scores, so results are inconsistent at scale.", fix: "Use a Content Understanding image analyzer with a field schema." },
+    },
+    { node: "unsafe", text: "Image moderation severity is compared with a threshold the team chose, and uploads above it are rejected." },
+    {
+      node: "hijack",
+      text: "Only the user's typed prompt is screened, so hidden text inside uploads is covered.",
+      flaw: { why: "The user prompt check does not see text inside an image. That text is an indirect attack.", fix: "Run the extracted text through the indirect attack check." },
+    },
+    { node: "boxes", text: "Azure Vision object detection returns bounding boxes the app draws over the photo." },
+  ],
+};
