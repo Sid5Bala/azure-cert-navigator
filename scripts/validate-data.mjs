@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
 
-const ALL = ["az104", "az305", "ai103"];
+const ALL = ["az104", "az305", "ai103", "pca"];
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 
 let failures = 0;

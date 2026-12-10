@@ -1,0 +1,88 @@
+export default {
+  id: "prove-compliance",
+  num: 15,
+  domain: "security",
+  layout: "list",
+  title: "Prove compliance",
+  tagline: "Match each audit requirement to the control that proves it.",
+  brief:
+    "Altmann Bank is moving payment systems to Google Cloud. The auditors ask seven pointed questions. For each requirement, pick the one control that answers it.",
+  requirements: [
+    "Each control answers one auditor question",
+    "Evidence must come from Google Cloud, not from memory",
+    "Enforce the rule, do not rely on people following it",
+  ],
+  nodes: [
+    { id: "regime", role: "A folder with enforced controls for a named regulatory regime", hint: "A package of controls for one regime, applied to a folder." },
+    { id: "location", role: "No resource may be created outside EU regions", hint: "One setting that denies every other location, in any project." },
+    { id: "transparency", role: "Show us a log of what Google staff did on our content", hint: "Evidence about the provider's own actions." },
+    { id: "approval", role: "Google support may only access our data after we approve", hint: "A gate that holds each provider access until a person says yes." },
+    { id: "reads", role: "Show who read which customer record, and when", hint: "Logs reads of user data. Off by default for most services." },
+    { id: "lock", role: "Records cannot be deleted or shortened for seven years", hint: "A rule on a bucket that nobody, including admins, can remove." },
+    { id: "ekm", role: "Encryption keys must stay outside Google", hint: "The key never lives in Google's systems." },
+  ],
+  cards: {
+    "location-constraint": { short: "Location constraint", name: "Organization Policy resource location constraint", what: "A constraint that limits which regions and multi-regions resources can be created in.", icon: "org-policy" },
+    "access-approval": { short: "Access Approval", what: "Google support must ask before accessing your content, and you approve or deny each request."},
+    "data-access-logs": { short: "Data Access logs", name: "Data Access audit logs", what: "Record who read or wrote user data. Off by default for most services, so you switch them on.", icon: "audit-logs" },
+    "bucket-lock": { short: "Retention + Lock", name: "Retention policy with Bucket Lock", what: "Objects cannot be deleted or replaced until the retention period ends. Locking makes the policy permanent.", icon: "cloud-storage" },
+    "admin-logs": { short: "Admin Activity logs", name: "Admin Activity audit logs", what: "Record changes to configuration and metadata. Always on, and they do not record data reads.", icon: "audit-logs" },
+    versioning: { short: "Object versioning", name: "Object versioning", what: "Keeps older versions of an object when it is overwritten or deleted. Versions can still be deleted.", icon: "cloud-storage" },
+  },
+  slots: {
+    regime: "assured-workloads",
+    location: "location-constraint",
+    transparency: "access-transparency",
+    approval: "access-approval",
+    reads: "data-access-logs",
+    lock: "bucket-lock",
+    ekm: "cloud-ekm",
+  },
+  notes: {
+    regime: "Assured Workloads creates a folder with the controls for a regime, such as data location and key rules, and enforces them on every project inside.",
+    location: "The resource location constraint in Organization Policy denies creating resources in any region outside the allowed list.",
+    transparency: "Access Transparency logs the actions Google staff take on your content, so you can show an auditor what the provider did.",
+    approval: "Access Approval holds each Google support access to your content until you approve it. Transparency shows what happened, approval controls it.",
+    reads: "Data Access audit logs record who read which data. Admin Activity logs are always on but do not cover reads.",
+    lock: "A retention policy blocks deletion until the period ends, and Bucket Lock makes the policy permanent so nobody can shorten it.",
+    ekm: "Cloud EKM uses keys held in an external key manager. Google never holds the key material.",
+  },
+  decoys: [
+    { card: "kms", why: "Cloud KMS keys are held and managed inside Google, even when you control them. The rule says the keys must stay outside Google, which needs Cloud EKM." },
+    { card: "admin-logs", why: "Admin Activity logs record configuration changes, not reads of data. To show who read a record you need Data Access audit logs." },
+    { card: "versioning", why: "Versioning keeps old copies but an admin can still delete versions. It does not enforce seven years. A locked retention policy does." },
+  ],
+  trap: "Logs prove, controls enforce. Access Transparency shows what Google did, Access Approval lets you stop it, and an unlocked retention policy can still be removed.",
+  takeaways: [
+    "Assured Workloads = a regime. Org Policy location = a region rule.",
+    "Access Transparency shows. Access Approval asks first.",
+    "Reads need Data Access logs. Seven years needs a locked retention policy.",
+  ],
+  curveballs: [
+    {
+      twist: "The solution must also hold one bucket's objects past seven years while a legal case is open.",
+      affects: ["lock"],
+      answer: "Keep the locked retention policy and add a hold on the objects involved. A hold blocks deletion until it is released, whatever the retention period says.",
+    },
+    {
+      twist: "The solution must also cover a second subsidiary that falls under a different regulatory regime and region.",
+      affects: ["regime", "location"],
+      answer: "Create a second Assured Workloads folder for that regime and set its own allowed locations. Do not change the first folder, which keeps its own rules.",
+    },
+  ],
+  review: [
+    {
+      node: "lock",
+      text: "A retention policy on the bucket is set to seven years, and it is not locked, so it is enough to stop all early deletion.",
+      flaw: { why: "An unlocked retention policy can be shortened or removed by someone with the right permissions.", fix: "Lock the policy with Bucket Lock so nobody can change it." },
+    },
+    {
+      node: "reads",
+      text: "Admin Activity audit logs are on, so the auditors can see who read each customer record.",
+      flaw: { why: "Admin Activity logs record configuration changes only, not reads of user data.", fix: "Enable Data Access audit logs for the services that hold the records." },
+    },
+    { node: "ekm", text: "With Cloud EKM the key stays in the external key manager that the bank runs, so Google cannot decrypt the data without it." },
+    { node: "approval", text: "Access Approval lets the bank approve or deny each Google support request that needs to touch its content." },
+    { node: "location", text: "The location constraint is set at the organization, so a project created next year cannot create resources outside the EU either." },
+  ],
+};

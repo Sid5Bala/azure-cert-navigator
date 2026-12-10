@@ -1,0 +1,86 @@
+export default {
+  id: "pick-the-ai",
+  num: 11,
+  domain: "provision",
+  layout: "list",
+  title: "Pick the AI building block",
+  tagline: "Match the need to the Google Cloud AI service that fits it.",
+  brief:
+    "Cedar & Pine, a furniture retailer, has seven AI requests on the table. For each need, pick the Google Cloud building block that solves it with the least custom work. Nothing here needs a model trained from scratch.",
+  requirements: [
+    "Use a managed service before building a custom model",
+    "Pretrained APIs for narrow jobs, a foundation model for open-ended ones",
+    "Customer-facing and employee-facing needs use different products",
+  ],
+  nodes: [
+    { id: "summary", role: "Summarize a one-hour training video in five bullets", hint: "A multimodal model that reads video, images and text and writes the answer." },
+    { id: "open", role: "Run an open or partner model that is not Gemini", hint: "A catalog to find, deploy and call models from Google, partners and the open community." },
+    { id: "search", role: "Shoppers search our catalog and get answers grounded in it", hint: "Managed search and retrieval over your own data, with answers that point to the source." },
+    { id: "bot", role: "A phone bot that books appointments, following steps we set", hint: "Builds a voice or chat agent from flows and rules, with generative answers inside them." },
+    { id: "invoice", role: "Pull vendor, date and total from scanned invoices", hint: "A pretrained processor built to turn forms and invoices into structured fields." },
+    { id: "calls", role: "Transcribe 10,000 hours of recorded support calls", hint: "Pretrained speech recognition that returns the words, with timestamps." },
+    { id: "staff", role: "Give employees agents and NotebookLM over company data", hint: "A workforce assistant for search and agents across the company's own data." },
+  ],
+  cards: {},
+  slots: {
+    summary: "gemini",
+    open: "model-garden",
+    search: "vertex-search",
+    bot: "conversational-agents",
+    invoice: "document-ai",
+    calls: "speech-to-text",
+    staff: "gemini-enterprise",
+  },
+  notes: {
+    summary: "A Gemini model on Vertex AI takes video, images and text in, and reasons over them. It writes a summary, which labeling APIs cannot.",
+    open: "Model Garden lists Google, partner and open models, such as Gemma or Llama. You deploy one to Vertex AI or call it as a managed API.",
+    search: "Vertex AI Search indexes your own data, including product catalogs, and returns grounded answers. No model to build.",
+    bot: "Conversational Agents (Dialogflow CX) models a conversation as flows and pages, and handles voice. Generative answers can sit inside the flow.",
+    invoice: "Document AI has pretrained processors for invoices. They return named fields such as supplier, date and total, not just raw text.",
+    calls: "Speech-to-Text is built for transcription at scale. It returns the spoken words, with timestamps, and nothing to train.",
+    staff: "Gemini Enterprise gives employees agents and search over company data, plus NotebookLM. It is for the workforce, not for shoppers.",
+  },
+  decoys: [
+    { card: "vision-api", why: "Vision API finds labels and reads text in images. It returns raw text, not named invoice fields, so Document AI is the better fit." },
+    { card: "video-intelligence", why: "Video Intelligence API returns labels, shots and detected text. It does not write a summary of what was said and shown." },
+    { card: "text-to-speech", why: "Text-to-Speech turns text into spoken audio. A voice bot needs a conversation engine too, and Text-to-Speech is only the voice." },
+  ],
+  trap: "Pick by the job. A narrow job on one input type (fields, transcripts, labels) goes to a pretrained API. Open-ended reasoning goes to a Gemini model.",
+  takeaways: [
+    "Narrow job, pretrained API. Open-ended reasoning, Gemini on Vertex AI.",
+    "Vertex AI Search for grounded answers. Conversational Agents for a bot.",
+    "Gemini Enterprise is for employees. Customer-facing products use the others.",
+  ],
+  curveballs: [
+    {
+      twist: "The phone bot must also answer free-form questions from the company's returns policy pages.",
+      affects: ["bot"],
+      answer: "Same Conversational Agents agent. Connect it to a data store holding the policy pages, so generative answers are grounded in them. The booking flow stays a set of defined steps.",
+    },
+    {
+      twist: "The support call transcripts must also be summarized into action items.",
+      affects: ["calls"],
+      answer: "Keep Speech-to-Text for the words. Pass each transcript to a Gemini model on Vertex AI with a prompt that asks for action items. Transcription and summarizing are two different jobs.",
+    },
+  ],
+  review: [
+    {
+      node: "invoice",
+      text: "The team runs Vision API on each invoice and reads the supplier and total straight from the result.",
+      flaw: { why: "Vision API returns text and its position. It does not know which text is the supplier or the total.", fix: "Use a Document AI invoice processor." },
+    },
+    { node: "search", text: "Vertex AI Search is built over the product catalog, so a shopper's question gets an answer grounded in real items." },
+    {
+      node: "summary",
+      text: "Video Intelligence API is used to write the five-bullet summary of the training video.",
+      flaw: { why: "It returns labels, shots and detected text. It does not write a summary.", fix: "Use a Gemini model on Vertex AI." },
+    },
+    { node: "calls", text: "Speech-to-Text turns the call audio into text, and the transcripts can then go to another service for analysis." },
+    {
+      node: "bot",
+      text: "A Vertex AI Search app is used as the phone bot, since it can already answer questions.",
+      flaw: { why: "Search returns answers. It does not run a defined booking flow, so it cannot guide a caller through the steps.", fix: "Use Conversational Agents." },
+    },
+    { node: "open", text: "Model Garden lets the team try a non-Gemini model and deploy it on Vertex AI, with no custom serving code." },
+  ],
+};

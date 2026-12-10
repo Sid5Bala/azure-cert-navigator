@@ -8,7 +8,7 @@ why not. When the last slot is filled the board is done, usually in two to four 
 No walls of text, no lists of ten things, no hedging. The validator enforces the length limits below.
 
 One file per board: `src/data/boards/<exam>/<id>.js`, `export default { ... }`, plain data only (no imports).
-Exams: `az104`, `az305`, `ai103`. Run `node scripts/validate-boards.mjs <exam> <id>` until it prints no errors.
+Exams: `az104`, `az305`, `ai103`, `pca` (Google Cloud Professional Cloud Architect). Run `node scripts/validate-boards.mjs <exam> <id>` until it prints no errors.
 
 ## Three layouts, one mechanic
 
@@ -133,3 +133,17 @@ export default {
 - `az104/private-web-app.js` (diagram)
 - `az104/pick-the-role.js` (list)
 - `ai103/call-a-model.js` (code)
+- `pca/global-web-app.js` (diagram, Google Cloud cards)
+
+## Google Cloud boards (`pca`)
+
+- Domain ids: `design`, `provision`, `security`, `process`, `implement`, `operate`, `cases`.
+- Catalog cards come from `src/data/cards-gcp.js` only. The validator rejects an Azure card on a Google Cloud
+  board, and an Azure icon borrowed by a local card. Many ids look alike (`functions` is Azure,
+  `cloud-run-functions` is Google Cloud), so copy ids from the file.
+- A variant of a product is a local card that borrows the product icon, as in the exemplar:
+  `"regional-mig": { short: "Regional MIG", ..., icon: "mig" }`.
+- Use current product names: Cloud Run functions (not Cloud Functions), Sensitive Data Protection (not Cloud DLP),
+  Chrome Enterprise Premium (not BeyondCorp Enterprise), Artifact Registry (not Container Registry),
+  Conversational Agents (Dialogflow CX), Gemini Enterprise, Google Cloud Observability.
+- Case study boards (`cases`) summarize the official case studies in your own words. Never copy their text.

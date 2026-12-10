@@ -18,7 +18,7 @@ function Confidence({ value, onChange }) {
   );
 }
 
-// Microsoft's official outline, with a self-rating per objective.
+// The vendor's official outline, with a self-rating per objective.
 export default function Overview({ exam }) {
   const [blueprint, setBlueprint] = useStored(keys.blueprint(exam.id), {});
   const maxHi = Math.max(...exam.domains.map((d) => parseWeight(d.weight).hi), 40);

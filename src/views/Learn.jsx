@@ -124,7 +124,7 @@ function DomainDetail({ exam, domain, params }) {
 
       {bp && !q && (
         <section>
-          <div className="section-title">What Microsoft measures here</div>
+          <div className="section-title">What the exam measures here</div>
           <Collapse title={bp.title} sub={`${bp.areas.length} objective groups · ${bp.weight}`}>
             {bp.areas.map((a) => (
               <div key={a.title} className="objective">
@@ -321,7 +321,11 @@ function Docs({ exam, params }) {
       <div className="page-head">
         <div>
           <h1>Docs & open-book lookup</h1>
-          <p>The Microsoft Learn pages worth knowing for {exam.code}. The search phrase is what to type on learn.microsoft.com when you need a fact fast.</p>
+          <p>
+            {exam.vendor === "gcp"
+              ? `The Google Cloud pages worth knowing for ${exam.code}. Each one opens the official documentation.`
+              : `The Microsoft Learn pages worth knowing for ${exam.code}. The search phrase is what to type on learn.microsoft.com when you need a fact fast.`}
+          </p>
         </div>
       </div>
       <div className="toolbar">

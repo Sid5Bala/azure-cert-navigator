@@ -1,12 +1,13 @@
 # Cert Blueprint
 
-Tap-to-build study boards for three Microsoft exams. Each board is one small exam scenario: read two sentences, tap cards onto the empty slots, and get one line of "why" on every move. A board takes two to four minutes. Installable PWA that works offline.
+Tap-to-build study boards for four cloud exams: three from Microsoft and one from Google Cloud. Each board is one small exam scenario: read two sentences, tap cards onto the empty slots, and get one line of "why" on every move. A board takes two to four minutes. Installable PWA that works offline.
 
 | Exam | Title | Skills outline |
 | --- | --- | --- |
 | **AZ-104** | Microsoft Azure Administrator | as of April 17, 2026 |
 | **AZ-305** | Designing Microsoft Azure Infrastructure Solutions | as of April 17, 2026 |
 | **AI-103** | Developing AI Apps and Agents on Azure | as of April 16, 2026 |
+| **PCA** | Google Cloud Professional Cloud Architect | exam guide v6.1, with its four case studies |
 
 It is the sibling of TriCloud Blueprint and plays the same way. It replaces the earlier reference-style "Azure Cert Navigator"; all of that material is still here, in the Library tab.
 
@@ -38,16 +39,18 @@ npm run preview
 
 - **Boards**: one file per board in `src/data/boards/<exam>/`. The brief, every field and the length limits are in [`src/data/boards/README.md`](src/data/boards/README.md). Files are picked up automatically; `num` sets the order.
   Check a board with `node scripts/validate-boards.mjs <exam> <id>`. Open `#/gallery/<exam>` in the running app to see every board of an exam, finished, on one page.
-- **Cards**: the catalog of Azure products is `src/data/cards.js`. Roles, settings and code tokens are local cards on the board that uses them.
+- **Cards**: the catalogs are `src/data/cards.js` (Azure) and `src/data/cards-gcp.js` (Google Cloud). Roles, settings and code tokens are local cards on the board that uses them. A board may only use cards from its own exam's vendor.
 - **Reference content** (Library, quiz, flashcards): `src/data/<exam>.js`, described in [`src/data/README.md`](src/data/README.md).
 
 ## Icons
 
-Service cards use Microsoft's official Azure architecture icons, unmodified, with the product name beside them, as Microsoft's terms allow for architecture diagrams and training material. Only the icons in use are in `public/icons/azure/`. To add one, give the card an `icon` name in `src/data/cards.js` and run:
+Service cards use the vendors' official architecture icons, unmodified, with the product name beside them: Microsoft's Azure architecture icons and Google Cloud's product and category icons. Both vendors publish them for architecture diagrams and training material. Only the icons in use are in `public/icons/azure/` and `public/icons/gcp/`. To add one, give the card an `icon` name in its catalog file and run:
 
 ```bash
-AZURE_ICONS_DIR="path/to/Azure_Public_Service_Icons/Icons" npm run icons
+AZURE_ICONS_DIR="path/to/Azure_Public_Service_Icons/Icons" GCP_ICONS_DIR="path/to/google-cloud-icon-packs" npm run icons
 ```
+
+The header of `scripts/pick-icons.mjs` describes the folder layout each variable expects. Either one can be left out.
 
 ## Deploy
 
@@ -58,4 +61,4 @@ Pushing to `main` builds and deploys to GitHub Pages through `.github/workflows/
 - **iPhone or iPad (Safari):** Share, then Add to Home Screen.
 - **Android (Chrome):** menu, then Install app.
 
-Not affiliated with Microsoft. Check details against the official study guides before exam day.
+Not affiliated with Microsoft or Google. Check details against the official study guides before exam day.

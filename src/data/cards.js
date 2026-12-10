@@ -1,11 +1,14 @@
-// Card catalog: every Azure product or resource a board can ask you to place.
+// Card catalog: every product or resource a board can ask you to place. Azure cards are below,
+// Google Cloud cards are in cards-gcp.js.
 // `icon` names a file in Microsoft's official Azure icon pack (copied to public/icons/azure/<id>.svg by
 // `npm run icons`). Cards without an icon render as a text card. Boards may also define their own local
 // cards (roles, settings, code tokens) in `board.cards`; see src/data/boards/README.md.
 
-const c = (id, name, short, icon, what, pick) => ({ id, name, short, icon: icon || null, what, pick: pick || "" });
+import { GCP_CARDS } from "./cards-gcp.js";
 
-export const CARDS = [
+const c = (id, name, short, icon, what, pick) => ({ id, name, short, icon: icon || null, vendor: "azure", what, pick: pick || "" });
+
+export const AZURE_CARDS = [
   // ---- Compute ----
   c("vm", "Azure Virtual Machines", "Virtual Machine", "Virtual-Machine", "IaaS server. You own the OS, patching and scaling.", "Legacy apps or anything that needs full OS control."),
   c("vmss", "Virtual Machine Scale Sets", "VM Scale Set", "VM-Scale-Sets", "A fleet of identical VMs that autoscales and spreads across zones.", "Scale-out VM workloads behind a load balancer."),
@@ -175,6 +178,8 @@ export const CARDS = [
   c("github-actions", "GitHub Actions", "GitHub Actions", null, "CI/CD workflows in GitHub, signing in to Azure with OIDC.", "Deploy without stored secrets."),
 ];
 
+export const CARDS = [...AZURE_CARDS, ...GCP_CARDS];
+
 export const CARD_BY_ID = Object.fromEntries(CARDS.map((card) => [card.id, card]));
 
 // A board's own cards win over the catalog. `icon` on a local card borrows a catalog card's icon.
@@ -183,7 +188,8 @@ export function resolveCard(board, id) {
   const base = CARD_BY_ID[id];
   if (local) {
     const iconId = local.icon && CARD_BY_ID[local.icon]?.icon ? local.icon : null;
-    return { id, name: local.name || local.short, short: local.short, what: local.what || "", pick: local.pick || "", code: !!local.code, iconId };
+    const vendor = iconId ? CARD_BY_ID[iconId].vendor : null;
+    return { id, name: local.name || local.short, short: local.short, what: local.what || "", pick: local.pick || "", code: !!local.code, iconId, vendor };
   }
   if (base) return { ...base, code: false, iconId: base.icon ? base.id : null };
   return { id, name: id, short: id, what: "", pick: "", code: false, iconId: null };

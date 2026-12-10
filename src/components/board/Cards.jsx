@@ -1,9 +1,9 @@
 import { resolveCard } from "../../data/cards.js";
 
-// Official Azure icons are shown exactly as published, with the product name beside them.
+// Official vendor icons are shown exactly as published, with the product name beside them.
 export function CardIcon({ card, className = "" }) {
   if (!card.iconId) return null;
-  return <img className={`svc-icon ${className}`} src={`./icons/azure/${card.iconId}.svg`} alt="" draggable="false" loading="lazy" />;
+  return <img className={`svc-icon ${className}`} src={`./icons/${card.vendor || "azure"}/${card.iconId}.svg`} alt="" draggable="false" loading="lazy" />;
 }
 
 export function cardKind(card) {

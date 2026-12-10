@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { CARD_BY_ID } from "../src/data/cards.js";
 import { labelClashes } from "../src/lib/geometry.js";
 
-const EXAMS = ["az104", "az305", "ai103"];
+const EXAMS = ["az104", "az305", "ai103", "pca"];
 const [onlyExam, onlyBoard] = process.argv.slice(2);
 const ACTORS = new Set(["users", "user", "browser", "phone", "building", "server", "database", "docs", "admin", "app"]);
 const STYLES = new Set(["region", "network", "zone", "boundary", "onprem", "edge"]);
@@ -37,7 +37,7 @@ function segmentHits(x1, y1, x2, y2, r) {
   return true;
 }
 
-async function checkBoard(exam, file, domainIds, nums) {
+async function checkBoard(exam, file, domainIds, nums, vendor) {
   const id = path.basename(file, ".js");
   const where = `${exam}/${id}`;
   const before = failures;
@@ -174,6 +174,14 @@ async function checkBoard(exam, file, domainIds, nums) {
     if (card.icon && !CARD_BY_ID[card.icon]?.icon) err(`card ${cid}: icon "${card.icon}" is not a catalog card with an icon`);
   }
   const known = (cid) => !!(b.cards?.[cid] || CARD_BY_ID[cid]);
+  // A Google Cloud exam must not pick up an Azure card with a similar id, and the other way round.
+  const wrongVendor = (cid) => !b.cards?.[cid] && CARD_BY_ID[cid] && CARD_BY_ID[cid].vendor !== vendor;
+  for (const cid of new Set([...Object.values(b.slots || {}), ...(b.decoys || []).map((d) => d.card)])) {
+    if (wrongVendor(cid)) err(`card ${cid} is a ${CARD_BY_ID[cid].vendor} catalog card: this exam uses ${vendor} cards`);
+  }
+  for (const [cid, card] of Object.entries(b.cards || {})) {
+    if (card.icon && CARD_BY_ID[card.icon] && CARD_BY_ID[card.icon].vendor !== vendor) err(`card ${cid}: icon "${card.icon}" is a ${CARD_BY_ID[card.icon].vendor} card: borrow a ${vendor} icon`);
+  }
   const answers = new Set();
   for (const n of slotsNodes) {
     const cid = b.slots?.[n.id];
@@ -248,7 +256,7 @@ for (const exam of EXAMS) {
   let ok = 0;
   for (const f of files) {
     if (onlyBoard && f !== `${onlyBoard}.js`) continue;
-    if (await checkBoard(exam, path.join(dir, f), domainIds, nums)) ok++;
+    if (await checkBoard(exam, path.join(dir, f), domainIds, nums, examData.vendor || "azure")) ok++;
   }
   const total = onlyBoard ? 1 : files.length;
   console.log(`${ok === total ? "✓" : "✗"} ${examData.code} boards: ${ok}/${total} valid`);

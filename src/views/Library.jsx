@@ -18,8 +18,8 @@ const PAGES = [
   { id: "triggers", title: "Exam phrases", text: "The wording that points at each answer.", count: (e) => `${e.triggers.length} phrases` },
   { id: "sdk", title: "SDK quick reference", text: "Python patterns with copyable snippets.", count: (e) => `${e.sdk.groups.length} topics`, show: (e) => !!e.sdk },
   { id: "scenarios", title: "Scenario drills", text: "Longer written scenarios with model answers.", count: (e) => `${e.drills.length} scenarios` },
-  { id: "outline", title: "Official skills outline", text: "Microsoft's list. Rate yourself on each objective.", count: (e) => `as of ${e.skillsDate}` },
-  { id: "docs", title: "Microsoft Learn links", text: "The pages worth knowing.", count: (e) => `${e.docs.length} links` },
+  { id: "outline", title: "Official skills outline", text: "The vendor's own list. Rate yourself on each objective.", count: (e) => `as of ${e.skillsDate}` },
+  { id: "docs", title: "Official doc links", text: "The pages worth knowing.", count: (e) => `${e.docs.length} links` },
 ];
 
 export const libraryPages = (exam) => PAGES.filter((p) => !p.show || p.show(exam));

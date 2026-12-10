@@ -110,8 +110,10 @@ export default function Boards({ exam }) {
       })}
 
       <p className="legal">
-        Not affiliated with Microsoft. Azure icons are Microsoft's official architecture icons, shown unmodified. Check details against the official study guides before
-        exam day.
+        {exam.vendor === "gcp"
+          ? "Not affiliated with Google. Google Cloud icons are Google's official icons, shown unmodified."
+          : "Not affiliated with Microsoft. Azure icons are Microsoft's official architecture icons, shown unmodified."}{" "}
+        Check details against the official exam guide before exam day.
       </p>
     </main>
   );

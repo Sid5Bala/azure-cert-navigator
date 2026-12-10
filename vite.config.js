@@ -10,7 +10,7 @@ function serviceWorker() {
     apply: "build",
     generateBundle(_options, bundle) {
       const files = Object.keys(bundle).filter((f) => !f.endsWith(".map"));
-      const cardIcons = readdirSync("public/icons/azure").map((f) => "./icons/azure/" + f);
+      const cardIcons = ["azure", "gcp"].flatMap((vendor) => readdirSync("public/icons/" + vendor).map((f) => "./icons/" + vendor + "/" + f));
       const precache = ["./", ...files.map((f) => "./" + f), "./manifest.webmanifest", "./favicon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png", ...cardIcons];
       const version = createHash("sha256").update([...files, ...cardIcons].sort().join("|")).digest("hex").slice(0, 12);
       const source = readFileSync("src/sw.js", "utf8")

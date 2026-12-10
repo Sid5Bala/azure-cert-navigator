@@ -1,0 +1,93 @@
+export default {
+  id: "match-the-rto",
+  num: 17,
+  domain: "process",
+  layout: "list",
+  title: "Match the recovery design",
+  tagline: "Read the failure and the data-loss target. Pick the design that meets it.",
+  brief:
+    "Tailwind Traders must survive different failures with different targets for lost data (RPO) and downtime (RTO). Match each failure to the design that meets its target without paying for more.",
+  requirements: [
+    "Meet each RPO and RTO with the cheapest design that does",
+    "A zone failure and a region failure need different answers",
+    "Backups protect against deletion, not just against outages",
+  ],
+  nodes: [
+    { id: "zone-web", role: "Web servers, zone fails: keep serving, no one acts", hint: "VMs spread over the zones of one region, replaced automatically when unhealthy." },
+    { id: "zone-db", role: "Cloud SQL, zone fails: automatic failover, nothing lost", hint: "A standby in another zone of the same region takes over with no action from you." },
+    { id: "region-db", role: "Cloud SQL, region lost: minutes of data loss OK, low cost", hint: "An asynchronous copy in a second region. Someone decides to promote it." },
+    { id: "spanner", role: "Database, region lost: zero data loss, no failover step", hint: "Replicas in several regions vote on every write, so a region can vanish with nothing lost." },
+    { id: "files", role: "Uploaded files must stay readable if a region is lost", hint: "Objects stored in more than one region under a single bucket name." },
+    { id: "delete", role: "Admin or ransomware deletes data: backups must survive it", hint: "Central, policy-based backups kept in a vault that resists deletion." },
+    { id: "web-region", role: "Web tier, region lost: second region already running, seconds", hint: "One global address, with servers already running in two regions, and traffic that moves on its own." },
+  ],
+  cards: {
+    "regional-mig": { short: "Regional MIG", name: "Regional managed instance group", what: "Identical VMs spread across the zones of one region, with autohealing.", icon: "mig" },
+    "sql-ha": { short: "Cloud SQL HA", name: "Cloud SQL with high availability", what: "A primary and a standby in two zones of one region. Failover is automatic.", icon: "cloud-sql" },
+    "sql-replica": { short: "Cross-region replica", name: "Cloud SQL cross-region replica", what: "An asynchronous copy in another region. Promote it if the first region is lost.", icon: "cloud-sql" },
+    "spanner-multi": { short: "Spanner multi-region", name: "Spanner multi-region configuration", what: "Data is replicated across regions with strong consistency. A region can fail with no data loss.", icon: "spanner" },
+    "multi-bucket": { short: "Dual/multi-region", name: "Dual-region or multi-region bucket", what: "A bucket that stores each object in more than one region.", icon: "cloud-storage" },
+    "regional-nlb": { short: "Regional Network LB", name: "Regional passthrough Network Load Balancer", what: "Layer 4 load balancing inside one region.", icon: "cloud-lb" },
+    "global-lb": { short: "Global LB, 2 regions", name: "Global load balancer with two regions of backends", what: "One address. Backends in two regions with health checks. Traffic shifts when a region fails.", icon: "cloud-lb" },
+  },
+  slots: {
+    "zone-web": "regional-mig",
+    "zone-db": "sql-ha",
+    "region-db": "sql-replica",
+    spanner: "spanner-multi",
+    files: "multi-bucket",
+    delete: "backup-dr",
+    "web-region": "global-lb",
+  },
+  notes: {
+    "zone-web": "A regional MIG spreads VMs over zones and recreates failed ones. Losing one zone costs capacity, not the service.",
+    "zone-db": "Cloud SQL HA keeps a standby in another zone and fails over by itself. It does not protect against losing the region.",
+    "region-db": "A cross-region replica is asynchronous, so the last minutes of writes can be lost. Promotion is a deliberate step.",
+    spanner: "Spanner multi-region keeps copies across regions and fails over with no data loss and no step to run. It costs more.",
+    files: "A dual-region or multi-region bucket keeps objects in several regions, so a regional outage does not take them away.",
+    delete: "Backup and DR Service stores backups in a vault that resists deletion. Replication copies deletions. Backups give you a past state to restore.",
+    "web-region": "A global load balancer with healthy backends in two regions moves traffic by itself. That is a hot standby: the second region already runs.",
+  },
+  decoys: [
+    { card: "pd-snapshot", why: "A disk snapshot is cheap cold recovery: you rebuild from it, so RTO is hours. A snapshot can also be deleted by an admin, so it is not a deletion-proof vault." },
+    { card: "regional-nlb", why: "A regional Network Load Balancer works inside one region. If that region is lost, it is lost with it. It cannot shift users to another region." },
+  ],
+  trap: "Replication is not backup. A replica copies a deletion or corruption within seconds. Backups give you a point in time to go back to.",
+  takeaways: [
+    "Zone failure: regional MIG and Cloud SQL HA. Region failure: a second region.",
+    "Cross-region replica: minutes of data loss. Spanner multi-region: none.",
+    "Replicas copy mistakes. Only backups let you go back in time.",
+  ],
+  curveballs: [
+    {
+      twist: "The solution must also guarantee no data loss for the orders database if a region is lost.",
+      affects: ["region-db"],
+      answer: "A cross-region replica is asynchronous, so it can lose recent writes. Move the orders data to Spanner in a multi-region configuration. Expect a rewrite of the data layer and a higher price.",
+    },
+    {
+      twist: "The solution must also come back within hours, not seconds, to save money, and the second region may start empty.",
+      affects: ["web-region"],
+      answer: "Drop the always-on second region. Keep backups or snapshots copied to another region and rebuild from templates after a disaster. This is cold DR: cheapest to hold, with the longest RTO.",
+    },
+  ],
+  review: [
+    { node: "zone-db", text: "Cloud SQL HA is enough for the zone requirement, and the cross-region replica covers the region requirement." },
+    {
+      node: "region-db",
+      text: "The cross-region replica guarantees zero data loss, because it is always in sync with the primary.",
+      flaw: { why: "Cross-region replication is asynchronous, so recent writes can be lost.", fix: "Use Spanner multi-region if zero loss is required." },
+    },
+    { node: "files", text: "A multi-region bucket keeps uploaded files readable through the loss of one region." },
+    {
+      node: "delete",
+      text: "Replicas in two regions mean a deleted table is safe, because the data exists in both.",
+      flaw: { why: "Replicas copy deletes and corruption within moments.", fix: "Keep point-in-time backups in a vault that resists deletion." },
+    },
+    {
+      node: "zone-web",
+      text: "A zonal MIG is used, with all its VMs in one zone, to meet the zone-failure requirement.",
+      flaw: { why: "A zonal MIG loses every VM when its zone fails.", fix: "Use a regional MIG." },
+    },
+    { node: "web-region", text: "The global load balancer health-checks both regions, so traffic moves on its own if one fails." },
+  ],
+};

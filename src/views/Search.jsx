@@ -22,7 +22,7 @@ export default function SearchView({ params }) {
       <div className="page-head">
         <div>
           <h1>Search everything</h1>
-          <p>Boards, services, terms, traps, decision trees and questions across all three exams.</p>
+          <p>Boards, services, terms, traps, decision trees and questions across every exam.</p>
         </div>
       </div>
       <div className="toolbar">

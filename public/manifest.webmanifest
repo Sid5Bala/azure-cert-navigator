@@ -1,7 +1,7 @@
 {
   "name": "Cert Blueprint",
   "short_name": "Cert Blueprint",
-  "description": "Tap-to-build study boards for Microsoft AZ-104, AZ-305 and AI-103.",
+  "description": "Tap-to-build study boards for Azure AZ-104, AZ-305, AI-103 and Google Cloud Professional Cloud Architect.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -57,6 +57,16 @@
     {
       "name": "AI-103",
       "url": "./#/ai103",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "PCA",
+      "url": "./#/pca",
       "icons": [
         {
           "src": "icons/icon-192.png",
