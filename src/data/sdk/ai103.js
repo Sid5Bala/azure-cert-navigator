@@ -595,7 +595,7 @@ for doc in poller.result():
     "Language/Translator with Entra ID need a custom-subdomain endpoint — regional endpoints only work with keys.",
     "Summaries are long-running: begin_extract_summary / begin_abstract_summary return pollers.",
     "Translator 1.0+ parameter names: body (not content), to_language (not to), from_language (not from_parameter).",
-    "A Translator key is paired with region=; omitting the region with a global key fails.",
+    "Send region= with a regional or multi-service Translator key. It is optional for a global Translator resource.",
     "Need formatting preserved? Document translation, not text translation.",
   ],
 };
@@ -736,7 +736,7 @@ print(c.choices[0].message.content)`,
     "detail=\"low\" sends one 512×512 version (cheap); \"high\" adds tiles and costs more tokens.",
     "Image URLs must be publicly reachable by the service — otherwise send a base64 data URL.",
     "Video generation is asynchronous: never block a web request waiting for it; poll or use a background worker.",
-    "Model retirements move fast here: gpt-image-1 retired Oct 23, 2026 and DALL-E 3 on Mar 4, 2026 — deploy a current GPT-image model.",
+    "Model retirements move fast here: gpt-image-1 retired Oct 28, 2026 and DALL-E 3 on Mar 4, 2026 — deploy a current GPT-image model.",
   ],
 };
 

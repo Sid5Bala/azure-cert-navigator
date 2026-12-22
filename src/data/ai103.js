@@ -416,7 +416,7 @@ export default {
       id: "vision", title: "Computer Vision & Multimodal", short: "Vision", icon: "🖼️", weight: "10–15%", color: "#F59E0B",
       desc: "Generate and edit images and video, understand images/video with multimodal models and Content Understanding, and keep visual content safe.",
       terms: [
-        { t: "GPT-image models", d: "Azure OpenAI image models (gpt-image-1.5, gpt-image-2, gpt-image-1-mini; gpt-image-1 retired Oct 23, 2026): text-to-image generation and image edits (with reference images and/or a mask). Controls: size, quality, n, output format/compression." },
+        { t: "GPT-image models", d: "Azure OpenAI image models (gpt-image-1.5, gpt-image-2, gpt-image-1-mini; gpt-image-1 retired Oct 28, 2026): text-to-image generation and image edits (with reference images and/or a mask). Controls: size, quality, n, output format/compression." },
         { t: "Inpainting / mask edit", d: "Edit only part of an image: supply the image plus a PNG mask whose TRANSPARENT (alpha) pixels mark the area to change, and a prompt describing the change." },
         { t: "Reference-image edit", d: "Provide one or more input images as references and a prompt (restyle, combine products into a scene, keep a subject consistent)." },
         { t: "Sora", d: "Azure OpenAI video model. Asynchronous: submit a generation job, poll status, download the result. Text-to-video and image-to-video; Sora 2 adds remix of a generated video. Check the Foundry retirement schedule — the listed sora-2 versions retired in 2026." },
@@ -710,7 +710,7 @@ export default {
         { t: "Prompt Shields — indirect attacks", d: "Detects instructions embedded in documents, web pages, emails, tool output.", r: "XPIA / RAG / agent tool responses." },
         { t: "Protected material", d: "Detects known copyrighted text / public code in output.", r: "IP risk (code returns source citations)." },
         { t: "Groundedness detection", d: "Checks the answer is supported by provided sources.", r: "RAG fabrication (models only, preview, retires April 30, 2027)." },
-        { t: "Blocklist / custom categories", d: "Exact banned terms / your own trained harm category.", r: "Org-specific policy. Custom categories are retiring (rapid: April 30, 2027)." },
+        { t: "Blocklist / custom categories", d: "Banned terms (exact or regex) / your own trained harm category.", r: "Org-specific policy. Custom categories are retiring (rapid: April 30, 2027)." },
         { t: "Task adherence (preview)", d: "Flags agent actions that don't match the user's task.", r: "Agent misalignment / risky tool use." },
       ], tip: "Jailbreak = user prompt attack. Instructions hidden in content = indirect attack. Hallucination = groundedness. Banned words = blocklist." },
       { label: "Tool integration", items: [
@@ -1123,8 +1123,8 @@ export default {
     { phrase: "human must approve before the agent acts", a: "Approval flow (MCP require_approval) — human-in-the-loop" },
     { phrase: "prove an image was AI-generated", a: "Content Credentials (C2PA) provenance" },
     { phrase: "edit only the sky in a photo", a: "GPT-image edit with a mask (transparent = sky)" },
-    { phrase: "generate a short product video from a prompt", a: "Sora (async job: create → poll → download)" },
-    { phrase: "change a generated video without starting over", a: "Sora remix with a new prompt" },
+    { phrase: "generate a short product video from a prompt", a: "Sora (async job: create → poll → download). Sora 2 retired in 2026" },
+    { phrase: "change a generated video without starting over", a: "Sora remix with a new prompt. Sora 2 retired in 2026" },
     { phrase: "caption images / answer questions about a chart", a: "Multimodal model (such as GPT-5) with grounded instructions" },
     { phrase: "same fields from thousands of images or videos", a: "Content Understanding analyzer" },
     { phrase: "reason across an invoice and its contract", a: "Content Understanding pro mode (retired; now agentic mode, preview)" },
