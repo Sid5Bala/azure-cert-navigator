@@ -94,7 +94,7 @@ export default {
     {
       twist: "The solution must also check that the agent picks the right tool with the right arguments.",
       affects: ["data", "quality"],
-      answer: "Add agent evaluators such as Tool Call Accuracy and Task Completion. They need conversations that include tool calls, so the test cases must hold those too.",
+      answer: "Add agent evaluators such as Tool Call Accuracy and Task Completion (preview). They need conversations that include tool calls, so the test cases must hold those too.",
     },
     {
       twist: "The solution must also send the on-call engineer an SMS when the live score drops.",

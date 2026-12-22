@@ -41,7 +41,7 @@ language = TextAnalyticsClient(endpoint="https://contoso.cognitiveservices.azure
     },
   ],
   gotchas: [
-    "model= is always the DEPLOYMENT name you chose, not the base model id.",
+    "For a deployed model, model= is the DEPLOYMENT name you chose, not the base model id.",
     "AIProjectClient accepts only Entra credentials — there is no API key option.",
     "Pass api_key=token_provider (the function), not token_provider() — a single token expires after about an hour.",
     "The v1 endpoint (/openai/v1/) needs no api-version; the older AzureOpenAI(api_version=…) client is legacy.",
@@ -79,7 +79,7 @@ with DefaultAzureCredential() as cred, AIProjectClient(endpoint=endpoint, creden
         print(d.name, d.model_name, d.model_version)
 
     openai = project.get_openai_client()
-    print(openai.responses.create(model="gpt-4.1-mini", input="Ping").output_text)`,
+    print(openai.responses.create(model="gpt-5-mini", input="Ping").output_text)`,
     },
   ],
   gotchas: [
@@ -108,16 +108,16 @@ const responses = {
     {
       title: "Generate, continue the conversation, stream",
       code: `r1 = client.responses.create(
-    model="gpt-4.1-mini",                      # deployment name
+    model="gpt-5-mini",                        # deployment name
     instructions="Answer briefly.",
     input="What is the size of France in square miles?")
 print(r1.output_text)
 
-r2 = client.responses.create(model="gpt-4.1-mini",
+r2 = client.responses.create(model="gpt-5-mini",
     previous_response_id=r1.id,               # multi-turn without resending history
     input="And what is the capital?")
 
-for event in client.responses.create(model="gpt-4.1-mini", input="Summarize RAG in one line.", stream=True):
+for event in client.responses.create(model="gpt-5-mini", input="Summarize RAG in one line.", stream=True):
     if event.type == "response.output_text.delta":
         print(event.delta, end="")`,
     },
@@ -130,12 +130,12 @@ class CalendarEvent(BaseModel):
     date: str
     participants: list[str]
 
-r = client.responses.parse(model="gpt-4.1-mini",
+r = client.responses.parse(model="gpt-5-mini",
     input="Alice and Bob are going to a science fair on Friday.",
     text_format=CalendarEvent)
 event = r.output_parsed                       # a CalendarEvent instance
 
-r = client.responses.create(model="gpt-4.1-mini", input="...", text={"format": {
+r = client.responses.create(model="gpt-5-mini", input="...", text={"format": {
     "type": "json_schema", "name": "CalendarEvent", "strict": True,
     "schema": {"type": "object",
                "properties": {"name": {"type": "string"}, "date": {"type": "string"}},
@@ -147,7 +147,7 @@ r = client.responses.create(model="gpt-4.1-mini", input="...", text={"format": {
     "JSON mode only guarantees valid JSON; strict structured outputs guarantee your schema.",
     "Strict schemas: every property must be listed in required (use a null type for optional fields) and additionalProperties must be false.",
     "Structured outputs don't support parallel function calls — set parallel_tool_calls=False when using strict tools.",
-    "Reasoning models: use max_completion_tokens (Chat) and the reasoning effort setting; temperature/top_p aren't supported.",
+    "Reasoning models: use max_completion_tokens (Chat) and the reasoning effort setting; o-series and GPT-5 don't support temperature/top_p.",
     "For tool calling with the newest reasoning models, prefer the Responses API.",
   ],
 };
@@ -183,7 +183,7 @@ weather = FunctionTool(name="get_weather", description="Current weather for a ci
                 "required": ["city"], "additionalProperties": False}, strict=True)
 
 agent = project.agents.create_version(agent_name="travel-helper",
-    definition=PromptAgentDefinition(model="gpt-4.1-mini",
+    definition=PromptAgentDefinition(model="gpt-5-mini",
         instructions="Help travelers. Use tools for live data.", tools=[weather]))
 
 with project.get_openai_client(agent_name=agent.name) as openai:
@@ -222,7 +222,7 @@ tools = [
             require_approval="always", project_connection_id="github-mcp-conn"),
 ]
 agent = project.agents.create_version(agent_name="analyst",
-    definition=PromptAgentDefinition(model="gpt-4.1", instructions="...", tools=tools))`,
+    definition=PromptAgentDefinition(model="gpt-5-mini", instructions="...", tools=tools))`,
     },
     {
       title: "Approve (or reject) an MCP tool call",
@@ -274,7 +274,7 @@ const classicAgents = {
 from azure.ai.agents.models import FunctionTool
 
 functions = FunctionTool(functions={fetch_weather})
-agent = agents.create_agent(model="gpt-4.1-mini", name="weather",
+agent = agents.create_agent(model=MODEL_DEPLOYMENT, name="weather",
                             instructions="Use tools for weather.", tools=functions.definitions)
 thread = agents.threads.create()
 agents.messages.create(thread_id=thread.id, role="user", content="Weather in New York?")
@@ -483,7 +483,7 @@ const contentUnderstanding = {
   summary: "Generative analyzers for documents, images, audio and video: markdown for RAG plus schema fields (extract / generate / classify) with confidence and grounding.",
   api: [
     { name: "ContentUnderstandingClient(endpoint, credential)", d: "Endpoint of the Foundry resource; caller needs Cognitive Services User." },
-    { name: "update_defaults(model_deployments={...})", d: "ONE-TIME mapping of model names to your deployments — analyzers fail until this is set." },
+    { name: "update_defaults(model_deployments={...})", d: "ONE-TIME mapping of model names to your deployments. Analyzers that use a model fail without it, unless you send modelDeployments with the request." },
     { name: "ContentFieldDefinition(type, method=GenerationMethod.EXTRACT | GENERATE | CLASSIFY, description, enum)", d: "One field in the schema; CLASSIFY picks from enum values." },
     { name: "ContentAnalyzer(base_analyzer_id, field_schema, config, models)", d: "Custom analyzer built on a prebuilt base (e.g. prebuilt-document)." },
     { name: "begin_create_analyzer(analyzer_id, resource)", d: "Create the analyzer (long-running)." },
@@ -499,7 +499,7 @@ from azure.ai.contentunderstanding.models import (AnalysisInput, ContentAnalyzer
 from azure.identity import DefaultAzureCredential
 
 cu = ContentUnderstandingClient(endpoint=FOUNDRY_ENDPOINT, credential=DefaultAzureCredential())
-cu.update_defaults(model_deployments={"gpt-4.1": "gpt-4.1", "text-embedding-3-large": "text-embedding-3-large"})
+cu.update_defaults(model_deployments={"gpt-5.2": "gpt-5.2", "text-embedding-3-large": "text-embedding-3-large"})
 
 schema = ContentFieldSchema(name="invoice_schema", description="Invoice fields", fields={
     "vendor":   ContentFieldDefinition(type=ContentFieldType.STRING, method=GenerationMethod.EXTRACT,
@@ -511,7 +511,7 @@ schema = ContentFieldSchema(name="invoice_schema", description="Invoice fields",
 
 analyzer = ContentAnalyzer(base_analyzer_id="prebuilt-document", field_schema=schema,
     config=ContentAnalyzerConfig(estimate_field_source_and_confidence=True),
-    models={"completion": "gpt-4.1", "embedding": "text-embedding-3-large"})
+    models={"completion": "gpt-5.2", "embedding": "text-embedding-3-large"})
 cu.begin_create_analyzer(analyzer_id="invoice_analyzer", resource=analyzer).result()
 
 result = cu.begin_analyze(analyzer_id="invoice_analyzer", inputs=[AnalysisInput(url=file_url)]).result()
@@ -519,7 +519,7 @@ content = result.contents[0]
 print(content.markdown[:200])
 for name, field in (content.fields or {}).items():
     print(name, field.value, field.confidence)`,
-      notes: ["Model names in the defaults mapping depend on what the docs recommend at the time (gpt-4.1 in SDK 1.1 samples; newer guidance moves to GPT-5 family)."],
+      notes: ["Model names in the defaults mapping depend on what the docs recommend at the time (gpt-5.2 is a recommended model; older samples use gpt-4.1)."],
     },
   ],
   gotchas: [
@@ -535,13 +535,13 @@ const language = {
   id: "language", title: "Language & Translator", icon: "🌐", domain: "text",
   pkg: "azure-ai-textanalytics 5.x · azure-ai-translation-text 2.x · azure-ai-translation-document 2.x",
   install: "pip install azure-ai-textanalytics azure-ai-translation-text azure-ai-translation-document",
-  summary: "Deterministic text analytics (entities, PII, sentiment, language, key phrases, summaries) and translation of text or whole documents.",
+  summary: "Deterministic text analytics (entities, PII, sentiment, language, key phrases, summaries) and translation of text or whole documents. Sentiment, key phrases and summaries retire March 31, 2029.",
   api: [
     { name: "TextAnalyticsClient(endpoint, credential)", d: "Azure Language client (5.x GA). A 6.x TextAnalysisClient exists in preview." },
     { name: "recognize_entities(docs) · recognize_pii_entities(docs, categories_filter=[...])", d: "NER; PII returns entities + redacted_text per document." },
-    { name: "analyze_sentiment(docs, show_opinion_mining=True)", d: "Document/sentence sentiment; sentences[].mined_opinions[] → target + assessments (is_negated)." },
-    { name: "detect_language(docs, country_hint=\"none\") · extract_key_phrases(docs)", d: "primary_language.name / iso6391_name; key_phrases list." },
-    { name: "begin_extract_summary(docs, max_sentence_count) · begin_abstract_summary(docs, sentence_count)", d: "Long-running summarization (extractive picks sentences; abstractive writes new ones)." },
+    { name: "analyze_sentiment(docs, show_opinion_mining=True)", d: "Document/sentence sentiment; sentences[].mined_opinions[] → target + assessments (is_negated). Retires March 31, 2029." },
+    { name: "detect_language(docs, country_hint=\"none\") · extract_key_phrases(docs)", d: "primary_language.name / iso6391_name; key_phrases list. Key phrases retire March 31, 2029." },
+    { name: "begin_extract_summary(docs, max_sentence_count) · begin_abstract_summary(docs, sentence_count)", d: "Long-running summarization (extractive picks sentences; abstractive writes new ones). Retires March 31, 2029." },
     { name: "TextTranslationClient(credential, region=...) .translate(body=[...], to_language=[...], from_language=...)", d: "Translate text to several languages in ONE call; result[i].translations[j].language / .text." },
     { name: "TranslateInputItem(text, targets=[TranslationTarget(language, deployment_name, tone, gender)])", d: "Translator 2.x per-target options, including LLM-powered translation via a model deployment." },
     { name: "transliterate(body, language, from_script, to_script)", d: "Change script without translating." },
@@ -607,7 +607,7 @@ const speech = {
   summary: "Speech to text (with phrase lists and custom models), text to speech with SSML, speech translation — and the Voice Live SDK for real-time voice agents.",
   api: [
     { name: "SpeechConfig(subscription=key, endpoint=...) | (subscription, region) | (token_credential, endpoint)", d: "Service config; speech_recognition_language = \"en-US\"; endpoint_id = custom speech deployment." },
-    { name: "SpeechRecognizer(speech_config, audio_config).recognize_once_async().get()", d: "One utterance (≈30 s or until silence); check result.reason == ResultReason.RecognizedSpeech." },
+    { name: "SpeechRecognizer(speech_config, audio_config).recognize_once_async().get()", d: "One utterance (up to 15 s, or until silence); check result.reason == ResultReason.RecognizedSpeech." },
     { name: "start_continuous_recognition() + recognized / canceled / session_stopped events", d: "Long audio or live captions." },
     { name: "PhraseListGrammar.from_recognizer(rec).addPhrase(\"Contoso\")", d: "Boost specific words at runtime — no training. Note the camelCase addPhrase." },
     { name: "SpeechSynthesizer(speech_config, audio_config).speak_text_async(text) / speak_ssml_async(ssml)", d: "Text to speech; speech_synthesis_voice_name picks the voice (SSML <voice> overrides it)." },
@@ -675,8 +675,8 @@ const media = {
   api: [
     { name: "images.generate(model, prompt, n, size, quality, output_format)", d: "Text → image. GPT-image models return base64 only: data[i].b64_json." },
     { name: "images.edit(model, image, mask, prompt, size)", d: "Edit an image; the PNG mask's transparent pixels mark the area to change." },
-    { name: "videos.create(model, prompt, size, seconds) · videos.retrieve(id) · videos.download_content(id)", d: "Asynchronous video job: create → poll status → download (Sora-style API on /openai/v1)." },
-    { name: "videos.remix(video_id, prompt)", d: "Edit an already generated video with a new prompt." },
+    { name: "videos.create(model, prompt, size, seconds) · videos.retrieve(id) · videos.download_content(id)", d: "Asynchronous video job: create → poll status → download (Sora-style API on /openai/v1; Sora 2 retired in 2026)." },
+    { name: "videos.remix(video_id, prompt)", d: "Edit an already generated video with a new prompt (Sora 2, retired in 2026)." },
     { name: '{"type": "input_image", "image_url": data_url, "detail": "high"}', d: "Responses API image input — image_url is a string, detail sits beside it." },
     { name: '{"type": "image_url", "image_url": {"url": data_url, "detail": "high"}}', d: "Chat Completions image input — image_url is an object." },
   ],
@@ -685,12 +685,12 @@ const media = {
       title: "Generate, then mask-edit an image",
       code: `import base64
 
-img = client.images.generate(model="gpt-image-1.5",          # your GPT-image deployment
+img = client.images.generate(model=IMAGE_DEPLOYMENT,         # your GPT-image deployment
     prompt="Product photo of a teal water bottle on a wooden desk, soft morning light",
     n=1, size="1024x1024", quality="high", output_format="png")
 open("bottle.png", "wb").write(base64.b64decode(img.data[0].b64_json))
 
-edit = client.images.edit(model="gpt-image-1.5",
+edit = client.images.edit(model=IMAGE_DEPLOYMENT,
     image=open("bottle.png", "rb"),
     mask=open("background-mask.png", "rb"),                  # same size; transparent = replace
     prompt="Same bottle on a beach at sunset", size="1024x1024")
@@ -719,12 +719,12 @@ if video.status == "completed":
 b64 = base64.b64encode(open("chart.png", "rb").read()).decode("utf-8")
 data_url = f"data:image/png;base64,{b64}"
 
-r = client.responses.create(model="gpt-4.1", input=[{"role": "user", "content": [
+r = client.responses.create(model="gpt-5-mini", input=[{"role": "user", "content": [
     {"type": "input_text", "text": "What trend does this chart show? Only use what is visible."},
     {"type": "input_image", "image_url": data_url, "detail": "high"}]}])
 print(r.output_text)
 
-c = client.chat.completions.create(model="gpt-4.1", messages=[{"role": "user", "content": [
+c = client.chat.completions.create(model="gpt-5-mini", messages=[{"role": "user", "content": [
     {"type": "text", "text": "Write alt text (one sentence) for this image."},
     {"type": "image_url", "image_url": {"url": data_url, "detail": "low"}}]}])
 print(c.choices[0].message.content)`,
@@ -770,7 +770,7 @@ model_config = AzureOpenAIModelConfiguration(
 project = os.environ["AZURE_AI_PROJECT"]  # https://<resource>.services.ai.azure.com/api/projects/<project>
 
 result = evaluate(
-    data="data.jsonl",                                        # JSONL only for local runs
+    data="data.jsonl",                                        # JSONL or CSV
     evaluators={
         "groundedness": GroundednessEvaluator(model_config),
         "relevance": RelevanceEvaluator(model_config),
@@ -831,7 +831,7 @@ asyncio.run(red_team.scan(target=my_app, scan_name="pre-release",
   gotchas: [
     "Two mapping syntaxes: local evaluate() uses \"${data.col}\" (or \"${outputs.x}\" for a target); cloud evaluation uses \"{{item.col}}\".",
     "Risk & safety evaluators take credential + azure_ai_project, not model_config. AI-assisted quality evaluators need model_config (a judge deployment).",
-    "Local evaluate() accepts JSONL only; cloud evaluation accepts JSONL or CSV datasets uploaded to the project.",
+    "Local evaluate() accepts JSONL or CSV files; cloud evaluation accepts JSONL or CSV datasets uploaded to the project.",
     "ToolCallAccuracyEvaluator requires tool_definitions plus tool_calls or a response containing them.",
     "RedTeam.scan() is async. Default = 4 harm categories × 10 objectives; with no attack_strategies it sends only baseline direct prompts.",
     "Measure red teaming with Attack Success Rate (ASR) — lower is better.",
@@ -850,7 +850,7 @@ const tracing = {
     { name: "OpenAIInstrumentor().instrument()", d: "Instruments the plain openai client (package opentelemetry-instrumentation-openai-v2)." },
     { name: "AIAgentsInstrumentor().instrument()", d: "Instrumentation for classic agents (azure.ai.agents.telemetry)." },
     { name: "tracer.start_as_current_span(name) · span.set_attribute(k, v)", d: "Custom spans around your own steps (retrieval, tools, business logic)." },
-    { name: "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true", d: "Records prompt/response content in spans — OFF by default (privacy). Classic docs used AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED." },
+    { name: "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true", d: "Records prompt/response content in the spans your code emits — OFF by default (privacy). Classic docs used AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED." },
   ],
   snippets: [
     {
@@ -873,13 +873,13 @@ tracer = trace.get_tracer(__name__)
 with tracer.start_as_current_span("answer-question") as span:
     span.set_attribute("session.id", "user-123")
     client = project.get_openai_client()                                    # create AFTER instrumenting
-    print(client.responses.create(model="gpt-4.1-mini", input="Hello").output_text)`,
+    print(client.responses.create(model="gpt-5-mini", input="Hello").output_text)`,
       notes: ["Traces show up in the project's Tracing view after a few minutes.", "Viewing traces needs read access to the Log Analytics workspace behind App Insights."],
     },
   ],
   gotchas: [
     "Two separate switches: AZURE_EXPERIMENTAL_ENABLE_GENAI_TRACING turns tracing on; OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT records prompt/response text.",
-    "Message content is NOT recorded by default — turning it on puts user data into telemetry, so treat traces as sensitive.",
+    "Your own spans don't record message content by default, but Foundry's spans may still contain it. Treat traces as sensitive and restrict who can read them.",
     "Instrument first, then create the OpenAI/agent clients, or early calls won't be traced.",
     "No App Insights connected to the project = no connection string = nothing exported.",
   ],

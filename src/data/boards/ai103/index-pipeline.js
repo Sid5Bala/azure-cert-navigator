@@ -60,7 +60,7 @@ export default {
   notes: {
     blob: "Blob Storage holds the source PDFs. The indexer reads them in place.",
     ds: "The data source names the container. With a managed identity, Search needs Storage Blob Data Reader and no key is stored.",
-    indexer: "The indexer pulls documents on a schedule (5 minutes minimum) and drives the skillset. It also handles change and deletion detection.",
+    indexer: "The indexer pulls documents on a schedule (5 minutes minimum) and drives the skillset. Changes are automatic. Deletions need a soft delete policy.",
     layout: "Document Layout does OCR and keeps structure. Without OCR, scanned PDFs never reach the index.",
     split: "Text Split is built in. Chunks with overlap keep each piece small enough to embed and retrieve.",
     embed: "The Azure OpenAI Embedding skill vectorizes each chunk at indexing time, with no code.",
@@ -90,7 +90,7 @@ export default {
     {
       twist: "The solution must also describe the charts and figures inside each PDF so they are searchable.",
       affects: ["layout"],
-      answer: "Add image verbalization to the enrichment: the GenAI Prompt skill (preview) or the Image Analysis skill describes each figure, and the text joins the chunks. The other steps stay.",
+      answer: "Add image verbalization to the enrichment: the GenAI Prompt skill has a chat model describe each figure, and the text joins the chunks. The other steps stay. The older Image Analysis skill runs on a deprecated Azure Vision API.",
     },
     {
       twist: "The solution must also pick up new PDFs within one minute of upload.",

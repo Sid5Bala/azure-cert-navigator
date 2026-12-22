@@ -27,7 +27,7 @@ export default {
     provisioned: { short: "Provisioned (PTU)", name: "Provisioned throughput", what: "Reserved capacity bought as provisioned throughput units. Lower, steadier latency.", icon: "foundry-models" },
     "global-batch": { short: "Global Batch", what: "An asynchronous file of requests at about half price, with a 24-hour target.", icon: "foundry-models" },
     developer: { short: "Developer", what: "For evaluating fine-tuned models only. 24-hour lifetime and no SLA.", icon: "foundry-models" },
-    "managed-compute": { short: "Managed compute", what: "Dedicated VMs billed by the hour, for open-source or custom model weights.", icon: "vm" },
+    "managed-compute": { short: "Managed compute", what: "Dedicated GPU capacity that Foundry manages, billed by the hour, for open-source or custom model weights.", icon: "foundry-models" },
     "model-router": { short: "Model router", what: "One deployment that sends each prompt to the best-suited underlying model.", icon: "foundry-models" },
     "instant-access": { short: "Instant access", name: "Instant access (preview)", what: "Call supported catalog models by name with no deployment at all." },
   },
@@ -48,7 +48,7 @@ export default {
     geo: "Standard is the regional type: prompts are processed inside the resource's Azure geography. It suits low to medium, bursty volume.",
   },
   decoys: [
-    { card: "managed-compute", why: "Managed compute rents dedicated VMs by the hour for open-source or custom weights. It is a different hosting option, not one of these deployment types." },
+    { card: "managed-compute", why: "Managed compute is dedicated GPU capacity, billed by the hour, for open-source or custom weights. There are no VMs to own. It is a different hosting option, not one of these deployment types." },
     { card: "model-router", why: "Model router chooses which model answers each prompt. It does not decide where prompts are processed or how capacity is billed." },
     { card: "instant-access", why: "Instant access (preview) lets you try supported catalog models with no deployment. It is for prototyping and is not a deployment type." },
   ],

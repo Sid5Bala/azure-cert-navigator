@@ -48,7 +48,7 @@ export default {
     "prompt-agent": { short: "Prompt agent", what: "An agent made of config: model, instructions and tools. Foundry runs it.", icon: "foundry-agent" },
     "conv-state": { short: "Conversation", what: "A server-side conversation that stores the turns of one chat.", icon: "foundry-agent" },
     "file-search": { short: "File search", what: "Searches uploaded files in a vector store that Foundry builds from them.", icon: "foundry-agent" },
-    "ai-search-tool": { short: "AI Search tool", what: "Grounds the agent on an existing index, through a project connection.", icon: "ai-search" },
+    "ai-search-tool": { short: "AI Search tool", what: "Grounds the agent on one existing index, through a project connection. The service is now named Foundry IQ.", icon: "ai-search" },
     "function-tool": { short: "Function tool", what: "Declares your own function. The agent returns a call and your app runs it.", icon: "foundry-agent" },
     "mcp-approval": { short: "MCP + approval", what: "Remote MCP server tools, with require_approval so a person says yes first.", icon: "foundry-agent" },
     "code-interp": { short: "Code interpreter", what: "Runs Python in a sandbox over uploaded files.", icon: "foundry-agent" },
@@ -107,7 +107,7 @@ export default {
     {
       twist: "Many agents must now share the same policy knowledge, including multi-part questions, with citations.",
       affects: ["search"],
-      answer: "Swap the AI Search tool for Foundry IQ. Its knowledge base uses agentic retrieval, which splits a question into subqueries and returns cited results.",
+      answer: "Swap the single-index tool for a Foundry IQ knowledge base. It uses agentic retrieval, which splits a question into subqueries and returns cited results. Same service, new name: Azure AI Search is now Foundry IQ.",
     },
   ],
   review: [

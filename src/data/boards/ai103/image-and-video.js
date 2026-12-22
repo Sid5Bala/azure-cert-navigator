@@ -41,7 +41,7 @@ export default {
   cards: {
     "text-to-image": { short: "Text-to-image", name: "GPT-image model: generate", what: "A GPT-image model's generate call: prompt in, new image out. You set size, quality and how many.", icon: "openai" },
     "mask-edit": { short: "Mask edit", name: "GPT-image model: edit with a mask", what: "Image plus a PNG mask plus a prompt. Transparent mask pixels mark the area to change.", icon: "openai" },
-    "video-job": { short: "Video job", name: "Video generation job", what: "An asynchronous job on a video model: create it, poll its status, download the result.", icon: "openai" },
+    "video-job": { short: "Video job", name: "Video generation job", what: "An asynchronous job on a video model: create it, poll its status, download the result. Sora 2 worked this way until it retired in 2026.", icon: "openai" },
     "content-credentials": { short: "Content Credentials", name: "Content Credentials (C2PA)", what: "Provenance metadata that Azure OpenAI attaches to generated media so tools can verify it is AI-made." },
     "prompt-edit": { short: "Prompt-only edit", name: "GPT-image model: edit with no mask", what: "An edit call with the image and a prompt but no mask.", icon: "openai" },
     "sync-video": { short: "One blocking call", name: "Synchronous video request", what: "A single HTTP request that waits for the finished video in its response." },
@@ -90,7 +90,7 @@ export default {
     {
       twist: "Marketing wants the finished clip in golden-hour light, without starting the video over.",
       affects: ["video"],
-      answer: "Remix the generated video: reference its id with a new prompt, on a video model that supports remix. It is still a job, so the create, poll, download shape stays. Starting from scratch would lose the clip they liked.",
+      answer: "Remix the generated video: reference its id with a new prompt, on a video model that supports remix. Sora 2 did, until it retired in 2026. It is still a job, so the create, poll, download shape stays. Starting from scratch would lose the clip they liked.",
     },
     {
       twist: "Customers can now upload their own product photo as the starting image for the clip.",

@@ -57,10 +57,10 @@ export default {
     inbox: "Blob Storage is the landing zone. Uploads there can trigger the pipeline.",
     router: "A classifier sorts mixed files so each goes to the model that fits. A mixed pile would otherwise hit the wrong model.",
     invoice: "A prebuilt invoice model already knows invoice layouts and fields, so there is no training or schema to write.",
-    contract: "No prebuilt model fits contracts. A custom analyzer returns your fields with confidence and grounding.",
+    contract: "A prebuilt contract analyzer covers standard terms. Finance wants its own fields, so a custom analyzer returns them with confidence and grounding.",
     gate: "Confidence scores are only useful if a threshold acts on them. Below the line, a person decides.",
     review: "Logic Apps runs the approval step with no code. A person confirms or corrects the field, then the flow continues.",
-    index: "Markdown from the extraction step is the clean, grounded text that AI Search indexes for retrieval.",
+    index: "Markdown from the extraction step is the clean, grounded text that AI Search (now Foundry IQ) indexes for retrieval.",
   },
   decoys: [
     { card: "raw-llm", why: "A plain prompt returns no confidence scores or grounding, so nothing can tell trusted fields from guesses." },
@@ -77,7 +77,7 @@ export default {
   ],
   trap: "Extraction is not trust. Without a confidence threshold and a human path, a wrong field flows straight into finance.",
   takeaways: [
-    "Known form types: Document Intelligence prebuilt. Custom fields on your own types: Content Understanding.",
+    "A prebuilt exists (invoice, contract): start there. Your own fields: Content Understanding custom analyzer.",
     "Confidence scores need a threshold that routes doubtful fields to a person.",
     "Markdown output is what AI Search and agents consume.",
   ],
@@ -90,7 +90,7 @@ export default {
     {
       twist: "The solution must also reason across each invoice and its contract to find mismatched prices.",
       affects: ["contract"],
-      answer: "Use Content Understanding in pro (agentic) mode, which reasons across several inputs with reference data. Document Intelligence cannot reason across documents.",
+      answer: "The exam outline calls this Content Understanding pro mode: several inputs plus reference data. Pro mode is now retired. Its replacement, agentic mode (preview), takes one file per request, so combine the invoice and contract first. Document Intelligence cannot reason across documents.",
     },
   ],
   review: [

@@ -18,7 +18,7 @@ export default {
 agent = project.agents.{{create}}(
     agent_name=N,
     definition={{defn}}(
-        model="gpt-4.1", tools=[leave]))
+        model="gpt-5-mini", tools=[leave]))
 openai = project.get_openai_client(agent_name=N)
 r = openai.responses.create(
     conversation=conv.id, input=q)

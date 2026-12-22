@@ -42,7 +42,7 @@ export default {
   cards: {
     "indexer-skillset": { short: "Indexer + skillset", what: "A job that pulls from a source on a schedule and runs enrichment steps such as chunking and embedding.", icon: "ai-search" },
     "embed-deploy": { short: "Embedding deployment", what: "A deployed embedding model that turns text into vectors.", icon: "foundry-models" },
-    "search-index": { short: "AI Search index", what: "Holds chunk text and vectors, ready for keyword and vector queries.", icon: "ai-search" },
+    "search-index": { short: "AI Search index", what: "Holds chunk text and vectors, ready for keyword and vector queries. Azure AI Search is now named Foundry IQ.", icon: "ai-search" },
     "hybrid-semantic": { short: "Hybrid + semantic", what: "Keyword and vector search in one request, then the semantic ranker re-ranks the top results.", icon: "ai-search" },
     "chat-deploy": { short: "Chat deployment", what: "A deployed chat model that writes text from the prompt it is given.", icon: "foundry-models" },
     "fine-tuned": { short: "Fine-tuned model", what: "A chat model trained on the documents so it seems to know them.", icon: "foundry-models" },
@@ -73,7 +73,7 @@ export default {
     { card: "other-embed", why: "Vectors from two models are not comparable. The query must be embedded by the same model that embedded the chunks." },
   ],
   walkthrough: [
-    { nodes: ["blob", "indexer"], text: "The indexer pulls the PDFs from Blob Storage on a schedule and picks up changes and deletions." },
+    { nodes: ["blob", "indexer"], text: "The indexer pulls the PDFs from Blob Storage on a schedule. Changes are picked up automatically. Deletions need a soft delete policy." },
     { nodes: ["indexer", "embed", "index"], text: "Its skillset splits each file into chunks and calls the embedding model. Chunk text and vectors land in the index." },
     { nodes: ["user", "app", "identity"], text: "An employee asks a question. The app signs in to the services with its managed identity." },
     { nodes: ["app", "query", "index"], text: "The app runs one hybrid query: keywords plus vectors. The semantic ranker re-orders the top results." },
@@ -89,7 +89,7 @@ export default {
     {
       twist: "The solution must also show employees only the documents they are allowed to read.",
       affects: ["index", "query"],
-      answer: "Add a filterable field of group or user ids to the index. The query then filters on the caller's groups. The model must never see a chunk the user cannot read.",
+      answer: "Use native document permissions first: the index stores who can read each file, and the query carries the user's Entra token. If the source is not supported, store group ids in a filterable field and filter on them. The model must never see a chunk the user cannot read.",
     },
     {
       twist: "Many of the PDFs are scans, and their text never shows up in answers.",
@@ -115,6 +115,6 @@ export default {
       flaw: { why: "Fine-tuning does not reliably add facts, and it gives no source to cite. New files still have to be indexed.", fix: "Keep the base chat model and retrieve from the index." },
     },
     { node: "blob", text: "The search service's managed identity holds Storage Blob Data Reader on the storage account." },
-    { node: "indexer", text: "The indexer runs on a schedule with change and deletion detection, so edits and removals reach the index." },
+    { node: "indexer", text: "The indexer runs on a schedule and has a soft delete policy, so edits and removals reach the index." },
   ],
 };

@@ -161,7 +161,7 @@ export const AZURE_CARDS = [
   c("foundry-agent", "Foundry Agent Service", "Agent Service", "Foundry-Agent-Service", "Managed runtime for prompt agents and hosted agents, with tools and conversations.", "Build and run agents."),
   c("foundry-iq", "Foundry IQ", "Foundry IQ", "Azure-AI-Foundry-IQ", "Managed knowledge bases that agents query, built on Azure AI Search.", "Grounded answers with citations across sources."),
   c("foundry-local", "Foundry Local", "Foundry Local", "Foundry-Local", "Runs small models on the device with a local endpoint.", "Offline or data-never-leaves-the-device apps."),
-  c("ai-search", "Azure AI Search", "AI Search", "Cognitive-Search", "Indexes content and retrieves it with keyword, vector, hybrid and semantic ranking.", "Retrieval for RAG."),
+  c("ai-search", "Azure AI Search", "AI Search", "Cognitive-Search", "Indexes content and retrieves it with keyword, vector, hybrid and semantic ranking. Now named Foundry IQ (Azure AI Search).", "Retrieval for RAG."),
   c("content-safety", "Azure AI Content Safety", "Content Safety", "Content-Safety", "Detects harmful content, prompt attacks and protected material.", "The engine behind Foundry guardrails."),
   c("doc-intelligence", "Azure Document Intelligence", "Doc Intelligence", "Form-Recognizers", "OCR, layout and prebuilt or custom models for documents.", "Invoices, receipts, forms and layout to markdown."),
   c("content-understanding", "Azure Content Understanding", "Content Understand.", null, "Generative analyzers that turn documents, images, audio and video into fields and markdown.", "Mixed content with confidence scores."),

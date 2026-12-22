@@ -27,7 +27,7 @@ export default {
     retrieval: { short: "Retrieval", what: "Scores how relevant the retrieved chunks are to the query, and how well they are ranked.", icon: "ai-search" },
     bleu: { short: "BLEU", what: "Text-overlap score between a generated text and a reference. Needs a ground-truth answer.", icon: "foundry" },
     "tool-call-accuracy": { short: "Tool Call Accuracy", what: "Checks that the agent chose the right tools and filled in the right arguments.", icon: "foundry-agent" },
-    "task-completion": { short: "Task Completion", what: "Checks whether the agent completed the task the user asked for.", icon: "foundry-agent" },
+    "task-completion": { short: "Task Completion", what: "Preview. Checks whether the agent completed the task the user asked for.", icon: "foundry-agent" },
     violence: { short: "Violence", what: "A safety evaluator that rates violent content in the output.", icon: "content-safety" },
     fluency: { short: "Fluency", what: "Scores how well-formed and readable the language is. Says nothing about being right.", icon: "foundry" },
     coherence: { short: "Coherence", what: "Scores how logically the ideas of an answer fit together.", icon: "foundry" },
@@ -66,7 +66,7 @@ export default {
     {
       twist: "The solution must also give a pass or fail result per answer from the Content Safety service, instead of a 1 to 5 score.",
       affects: ["ground"],
-      answer: "Swap Groundedness for Groundedness Pro. It uses Content Safety and returns pass or fail. Relevance, Retrieval and the rest stay as they are.",
+      answer: "Swap Groundedness for Groundedness Pro (preview). It uses Content Safety and returns pass or fail. Relevance, Retrieval and the rest stay as they are.",
     },
     {
       twist: "The solution must also judge tool choice separately from the arguments the agent passed.",

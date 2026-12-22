@@ -19,7 +19,7 @@ export default {
     { id: "user", role: "Customer", hint: "Writes to the support desk.", x: 1.5, y: 0, actor: "user" },
     { id: "trace", role: "Conversation trace", hint: "Records every agent hop and tool call of one conversation as linked spans.", x: 3, y: 0 },
     { id: "guard", role: "Safety rules", hint: "The same input and output checks, applied on every agent in the desk.", x: 0, y: 1 },
-    { id: "triage", role: "Front door", hint: "Reads the request and decides who handles it. Does none of the specialist work.", x: 1.5, y: 1 },
+    { id: "triage", role: "Front door", hint: "Talks with the customer until it is clear who should handle it. Does none of the specialist work.", x: 1.5, y: 1 },
     { id: "pattern", role: "How it routes", hint: "Control passes to one chosen specialist, which then answers.", x: 3, y: 1 },
     { id: "specs", role: "Specialists", hint: "Each has narrow instructions and its own tools for one topic.", x: 1.5, y: 2 },
     { id: "billing", role: "Billing", hint: "Invoices and charges.", x: 0, y: 3, actor: "app" },
@@ -47,7 +47,7 @@ export default {
   ],
   cards: {
     handoff: { short: "Handoff", what: "A triage agent passes control to the right specialist, which takes over the chat.", icon: "foundry-agent" },
-    "triage-agent": { short: "Triage agent", what: "An agent that only classifies the request and routes it.", icon: "foundry-agent" },
+    "triage-agent": { short: "Triage agent", what: "An agent that finds out what the customer needs, then passes them on.", icon: "foundry-agent" },
     "specialist-agents": { short: "Specialist agents", what: "Agents with narrow instructions and tools, one for each topic.", icon: "foundry-agent" },
     "human-approval": { short: "Human approval", what: "The action pauses until a person approves or rejects it.", icon: "users" },
     "a2a-tool": { short: "A2A", what: "Agent-to-agent protocol. Calls an agent on another platform.", icon: "foundry-agent" },
@@ -67,9 +67,9 @@ export default {
   },
   notes: {
     trace: "Spans for model calls, tool calls and agent steps go to Application Insights. Linked spans show one conversation end to end.",
-    guard: "An agent's guardrail fully overrides its model's guardrail, so assign the controls to each agent, not just the first.",
+    guard: "A prompt agent's guardrail fully overrides its model's. On a hosted agent both apply. Either way, assign the controls to each agent, not just the first.",
     triage: "A router with no specialist tools stays small and is easy to test and evaluate.",
-    pattern: "Handoff, also called routing, passes control to one specialist. It is the pattern for support desks and intent routing.",
+    pattern: "Handoff passes control to one specialist once the chat shows who fits. If the first message always tells you, use deterministic routing.",
     specs: "Narrow agents with focused instructions and tools are easier to evaluate than one agent that does everything.",
     a2a: "A2A lets a Foundry agent call an agent on another platform. Treat what comes back as untrusted input.",
     approve: "Refunds cannot be undone, so a person approves them first. Instructions alone do not enforce that.",
@@ -88,7 +88,7 @@ export default {
   ],
   trap: "Routing is not fan-out. One specialist answering is handoff. All specialists at once is concurrent.",
   takeaways: [
-    "Triage then specialist = handoff.",
+    "Right agent emerges mid-chat: handoff. Known from the first message: deterministic routing.",
     "Irreversible actions need a person, not just instructions.",
     "A2A crosses platforms. Trace and guard every agent.",
   ],
@@ -100,8 +100,8 @@ export default {
     },
     {
       twist: "The solution must also stop instructions hidden in the partner agent's replies from steering the desk.",
-      affects: ["a2a", "guard"],
-      answer: "Treat the remote agent's reply as untrusted input, and scan it with the indirect attack check at the tool response point. Add that control to the guardrail on the calling agent.",
+      affects: ["a2a"],
+      answer: "Treat the reply as untrusted input. Tool response scanning in guardrails does not cover A2A, so the guardrail alone will not catch it. Call the partner from your own code, and run the reply through Prompt Shields for documents before the agent reads it.",
     },
     {
       twist: "Operations want an alert when the share of failed handoffs rises.",

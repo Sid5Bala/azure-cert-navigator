@@ -6,11 +6,11 @@ export default {
   title: "Phone support voice agent",
   tagline: "Talk naturally, hear product names right, store nothing private.",
   brief:
-    "Adventure Works wants a phone agent that talks with customers in real time. It mishears three product names, must also serve Spanish callers, and every call is kept for analytics.",
+    "Adventure Works wants a phone agent that talks with customers in real time. It mishears three product names. Supervisors who read only English must follow Spanish calls live, and every call is kept for analytics.",
   requirements: [
     "Natural two-way speech with barge-in",
     "Fix three misheard product names with no training",
-    "Spanish callers are understood in the same call",
+    "English-only supervisors can read Spanish calls live, in English",
     "Stored transcripts contain no personal data",
   ],
   cols: 3,
@@ -19,7 +19,7 @@ export default {
     { id: "caller", role: "Caller", hint: "A customer on the phone.", x: 1, y: 0, actor: "phone" },
     { id: "phrases", role: "Name hints", hint: "A short runtime list of terms that raises the odds they are recognized. No training needed.", x: 0, y: 1 },
     { id: "live", role: "Live voice", hint: "Runs the whole spoken exchange in one managed session: hears the caller, spots turns and interruptions, speaks back.", x: 1, y: 1 },
-    { id: "translate", role: "Second language", hint: "Turns a caller's speech in one language into text or speech in another, in real time.", x: 2, y: 1 },
+    { id: "translate", role: "Live subtitles", hint: "Turns speech in one language into text in another, in real time, for someone else to read.", x: 2, y: 1 },
     { id: "agent", role: "The brain", hint: "Holds the instructions and tools that decide what to say. Takes text, returns text.", x: 1, y: 2 },
     { id: "tts", role: "Reply voice", hint: "Turns the reply text into audio. Markup sets pauses, pace and a friendly speaking style.", x: 2, y: 2 },
     { id: "archive", role: "Call recordings", hint: "Thousands of saved call audio files.", x: 1, y: 3, actor: "database" },
@@ -33,7 +33,7 @@ export default {
   edges: [
     { from: "caller", to: "live", label: "speech", both: true },
     { from: "phrases", to: "live" },
-    { from: "translate", to: "live", dashed: true },
+    { from: "caller", to: "translate", dashed: true },
     { from: "live", to: "agent", label: "text", both: true },
     { from: "agent", to: "tts" },
     { from: "tts", to: "live", label: "audio" },
@@ -42,7 +42,7 @@ export default {
     { from: "batch", to: "pii", label: "text" },
   ],
   cards: {
-    "voice-live": { short: "Voice Live", name: "Voice Live API", what: "Managed real-time speech-to-speech session for voice agents: recognition, turn detection, model and synthesis over one WebSocket.", icon: "speech" },
+    "voice-live": { short: "Voice Live", name: "Voice Live API", what: "Managed real-time speech-to-speech session for voice agents: recognition, turn detection, model and synthesis, over WebSocket or WebRTC.", icon: "speech" },
     "phrase-list": { short: "Phrase list", what: "A runtime list of names and terms that boosts their recognition. No training, instant.", icon: "speech" },
     "tts-ssml": { short: "TTS with SSML", name: "Text to speech with SSML", what: "Neural voices. SSML sets rate, pitch, pauses and speaking style on supported voices.", icon: "speech" },
     "speech-translation": { short: "Speech translation", what: "Speech in one language becomes text or speech in other languages, in real time.", icon: "speech" },
@@ -63,8 +63,8 @@ export default {
   notes: {
     phrases: "A phrase list is the fast fix for a handful of misheard names. Nothing to train or deploy.",
     live: "Voice Live handles recognition, turn detection and synthesis in one session, so you do not wire the audio yourself.",
-    translate: "Speech translation lets a Spanish caller be understood in the same call, with no separate pipeline.",
-    agent: "A Foundry agent sits behind Voice Live and supplies the instructions, tools and answers. Voice Live plus an agent is the voice-based prompt agent.",
+    translate: "Speech translation gives output in ANOTHER language, here English text. Voice Live already understands Spanish callers without it.",
+    agent: "The Foundry agent supplies instructions, tools and answers. Newer option: a Foundry voice agent holds all of it, voice included, in one definition.",
     tts: "SSML controls pauses, pace and speaking style on the reply. Style needs a voice that supports it.",
     batch: "Batch transcription reads many recordings from storage asynchronously. It has no Python SDK, so call the REST API.",
     pii: "Azure Language PII redaction is deterministic and auditable, so only redacted transcripts get stored.",
@@ -77,14 +77,14 @@ export default {
   walkthrough: [
     { nodes: ["caller", "live"], text: "The caller speaks. Voice Live listens, detects when they stop and lets them interrupt the reply." },
     { nodes: ["phrases", "live"], text: "A phrase list tells recognition the three product names, so they are heard correctly." },
-    { nodes: ["translate", "live"], text: "For Spanish callers, speech translation bridges the languages inside the same call." },
+    { nodes: ["caller", "translate"], text: "Voice Live understands Spanish by itself. The app also sends the caller's audio to speech translation, so a supervisor can read along in English." },
     { nodes: ["live", "agent"], text: "Voice Live passes the words to the Foundry agent, which decides the answer and sends text back." },
     { nodes: ["agent", "tts", "live"], text: "The reply text becomes audio with SSML setting pace and tone, then Voice Live plays it to the caller." },
     { nodes: ["archive", "batch", "pii"], text: "Later, a batch job transcribes the recordings and Language PII redaction cleans the text before it is stored." },
   ],
   trap: "Three misheard names is a phrase list job. Custom speech means training and deploying a model, which is for broad domain or accent problems.",
   takeaways: [
-    "Voice agent: Voice Live in front, a Foundry agent behind it.",
+    "Voice Live runs the talk, an agent decides the answers. A Foundry voice agent combines both.",
     "A few misheard terms: phrase list. Broad jargon or accents: custom speech.",
     "Many recordings: batch transcription. Compliance PII: Azure Language.",
   ],

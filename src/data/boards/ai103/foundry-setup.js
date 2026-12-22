@@ -63,7 +63,7 @@ export default {
     resource: "The Foundry resource is the networking, sign-in and billing boundary. Model deployments and projects both live inside it.",
     project: "One Foundry project per app or team. It has its own identity, connections, agents and evaluations.",
     model: "Deployments are created on the Foundry resource and called by deployment name. Creating one takes more than Foundry User.",
-    search: "The project reaches the index through a connection. Its managed identity needs Search Index Data Reader to query it.",
+    search: "The AI Search tool's identity needs Search Index Data Contributor and Search Service Contributor. Data Reader is enough for a Foundry IQ knowledge base.",
     traces: "Connect Application Insights to the project and every model and tool call arrives as an OpenTelemetry span.",
   },
   decoys: [
@@ -94,7 +94,7 @@ export default {
     {
       twist: "The solution must also keep agent files and conversation state in the company's own resources, with no public network path.",
       affects: ["project"],
-      answer: "Move the project to the standard agent setup: your own Storage, Azure AI Search and Cosmos DB, with the agent injected into your virtual network. Basic setup keeps that data in Microsoft-managed stores and has no private networking.",
+      answer: "Move the project to the standard agent setup: your own Storage, Azure AI Search and Cosmos DB, with the agent injected into your virtual network. Basic setup can be private too, but it keeps that data in Microsoft-managed stores.",
     },
     {
       twist: "The solution must also stop the chat model's version from changing until the current version retires.",
@@ -114,12 +114,12 @@ export default {
       text: "Developers have Contributor on the resource group so that they can create agents in the project.",
       flaw: { why: "Contributor has no project data actions, so building agents fails. It does allow deploying models, which is banned.", fix: "Assign Foundry User at the project scope." },
     },
-    { node: "traces", text: "Application Insights is connected to the project, and recording of prompt and reply text is left off in production." },
+    { node: "traces", text: "Application Insights is connected, prompt and reply recording is off, and access to the trace content table is restricted with RBAC." },
     {
       node: "identity",
       text: "The app's API key sits in Key Vault, and the app reads it with its managed identity at startup.",
       flaw: { why: "It is still key-based sign-in. A key bypasses role-based access, and the requirement bans keys.", fix: "Drop the key and call the resource with the identity's own Entra ID token." },
     },
-    { node: "search", text: "The project's managed identity has Search Index Data Reader on the search service, and no admin key is stored." },
+    { node: "search", text: "The managed identity has Search Index Data Contributor and Search Service Contributor on the search service. No admin key is stored." },
   ],
 };

@@ -62,12 +62,12 @@ export default {
     {
       twist: "The voice agent must now use a specific Azure neural voice and a phrase list for product names.",
       affects: ["realtime"],
-      answer: "Switch that row to a cascaded pipeline: speech to text, a text model, then text to speech. You gain Azure voices, phrase lists and custom speech. The price is latency: three stages added together instead of one model.",
+      answer: "Switch that row to Voice Live with a text model. It runs speech to text, the model and text to speech in one managed session, with Azure voices, phrase lists and custom speech. You do not wire the stages yourself. The price is more latency than one speech-to-speech model.",
     },
     {
-      twist: "The chart task changes: pull the same three fields from thousands of charts a day, each with a confidence score.",
+      twist: "The chart task changes: pull the same three fields from thousands of charts a day.",
       affects: ["multimodal"],
-      answer: "Move that row to a Content Understanding image analyzer with a field schema. It returns the same fields every time with confidence and grounding, so low scores can go to human review. Ad-hoc prompts give no consistent schema at scale.",
+      answer: "Move that row to a Content Understanding image analyzer with a field schema. It returns the same fields every time, which ad-hoc prompts do not. Do not expect confidence scores here: they come with documents only.",
     },
     {
       twist: "To cut storage, the team wants to switch the search index to a smaller embedding model.",
@@ -85,7 +85,7 @@ export default {
     {
       node: "reasoning",
       text: "The planner sets temperature to 0 on its reasoning model so that the plans are repeatable.",
-      flaw: { why: "Reasoning models do not accept temperature or top_p.", fix: "Remove the setting and steer depth with reasoning_effort." },
+      flaw: { why: "The o-series and GPT-5 reasoning models do not accept temperature or top_p. Some GPT-6 models do.", fix: "Remove the setting and steer depth with reasoning_effort." },
     },
     { node: "multimodal", text: "Charts are sent with detail set to low, and with high only when the question is about small print." },
     { node: "realtime", text: "The browser client connects to the realtime model over WebRTC, and the back-end service uses a WebSocket." },
