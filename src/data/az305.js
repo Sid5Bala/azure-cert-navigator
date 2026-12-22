@@ -108,13 +108,13 @@ export default {
         { t: "Entra ID P1", d: "Conditional Access, group-based licensing, dynamic groups, password writeback, advanced SSPR, application proxy, hybrid identity features." },
         { t: "Entra ID P2", d: "P1 + Identity Protection (risk-based CA), PIM (incl. PIM for Groups), access reviews, entitlement management (core)." },
         { t: "Entra ID Governance", d: "Add-on on top of P1/P2 for advanced identity governance: lifecycle workflows, advanced entitlement management and access review features." },
-        { t: "Entra Connect Sync", d: "Heavyweight on-prem sync server. Full feature set (device/group writeback, PTA, federation). Forests must be reachable from one server." },
+        { t: "Entra Connect Sync", d: "Heavyweight on-prem sync server. Full feature set (custom sync rules, group writeback, PTA, federation). Device writeback is discontinued. Forests must be reachable from one server." },
         { t: "Entra Cloud Sync", d: "Lightweight cloud-managed provisioning agents. Disconnected multi-forest, simple HA (multiple agents). Coexists with Connect Sync." },
         { t: "Seamless SSO", d: "Auto sign-in on domain-joined devices on the corporate network. Works with PHS/PTA, NOT federation." },
         { t: "Conditional Access", d: "If-then policy on sign-in. Requires P1+. All matching policies apply (most restrictive combined). Mutually exclusive w/ Security Defaults." },
         { t: "Identity Protection", d: "P2. Risk detection (impossible travel, leaked creds). Feeds CA via sign-in risk / user risk conditions." },
         { t: "PIM", d: "P2. Just-in-time elevation for Entra roles, Azure roles, and group membership (PIM for Groups). Approval, MFA, time-bound, audit." },
-        { t: "Access Reviews", d: "P2. Periodic recertification of group membership, app access, and role assignments. Auto-apply removes access on deny/no response." },
+        { t: "Access Reviews", d: "P2. Periodic recertification of group membership, app access, and role assignments. Auto-apply removes denied access. For people nobody reviewed, set 'If reviewers don't respond' to Remove access." },
         { t: "Entitlement Management", d: "Access packages bundle groups + apps + SharePoint sites with request/approval, expiry, and access reviews. Connected organizations for partners." },
         { t: "Lifecycle Workflows", d: "Joiner-mover-leaver automation (pre-hire tasks, TAP generation, disable on leave). Requires Entra ID Governance licensing." },
         { t: "B2B Collaboration", d: "Invite external users as guests into your workforce tenant. Cross-tenant access settings control inbound/outbound trust." },
@@ -168,7 +168,7 @@ export default {
         { title: "Connect Sync vs Cloud Sync", h: ["", "Connect Sync", "Cloud Sync"], r: [
           ["Agent location", "On-prem heavyweight server (+ staging server)", "Lightweight agents (multiple, cloud-managed)"],
           ["Multi-forest", "Yes, if all forests reachable from the sync server", "Yes, including disconnected forests"],
-          ["Device writeback", "Yes (legacy)", "No"],
+          ["Device writeback", "Discontinued (use Cloud Kerberos Trust)", "No"],
           ["Group writeback / provisioning to AD", "Yes", "Yes for security groups (provisioning to AD)"],
           ["Password writeback", "Yes", "Yes"],
           ["Pass-through Auth", "Yes (configures PTA)", "No (cannot configure PTA; PHS)"],
@@ -286,11 +286,11 @@ export default {
         ] },
       ],
       gotchas: [
-        "PHS = default for new hybrid. PTA only when policy bans cloud hash. Federation only when forced (smart cards, 3rd-party MFA).",
+        "PHS = default for new hybrid. PTA when policy bans cloud hash, or when on-prem account state, password policy or sign-in hours must apply at once. Federation only when forced (smart cards, 3rd-party MFA).",
         "ALWAYS pair PTA with PHS-as-backup. Otherwise on-prem outage = no auth. Run multiple PTA agents for HA.",
         "Seamless SSO works with PHS and PTA, NOT with Federation (federation has its own SSO).",
         "Connect Sync and Cloud Sync can run side-by-side for different OUs/forests.",
-        "Cloud Sync does not do device writeback, PTA, or federation. Need those? Connect Sync.",
+        "Cloud Sync does not do PTA or federation. Need those? Connect Sync. Device writeback is discontinued: use Cloud Kerberos Trust.",
         "Conditional Access is mutually exclusive with Security Defaults. Pick one.",
         "Risk-based CA (sign-in risk / user risk conditions) requires P2.",
         "PIM is P2. Just-in-time roles, time-bound, approval, MFA-on-activation. Standard exam answer for 'least privilege' + 'temporary'.",
@@ -311,7 +311,7 @@ export default {
         "Entra Domain Services gives legacy LDAP/Kerberos/NTLM without managing DCs, but no schema extensions or domain admin rights.",
         "Management Group hierarchy: max 6 levels excluding root. Tenant root MG is the apex. A subscription has exactly one parent MG.",
         "Subscriptions linked to ONE tenant. Moving a subscription to another tenant (change directory) keeps resources but removes RBAC assignments and breaks managed identities/Key Vault access.",
-        "Tags do NOT inherit. Use Policy 'Modify' effect (e.g., 'Inherit a tag from the resource group') to push them.",
+        "Tags do NOT inherit. Use Policy 'Modify' effect (e.g., 'Inherit a tag from the resource group') to push them. For cost reports only, turn on tag inheritance in Cost Management instead.",
         "Resource locks DO inherit. ReadOnly on RG = read-only on all resources in RG (and can break operations like listing storage keys).",
         "DeployIfNotExists and Modify policies need a managed identity on the assignment with permissions to remediate. Existing resources need a remediation task.",
         "Compliance across many subscriptions = policy initiative (e.g., a regulatory standard) assigned at a management group + Defender for Cloud regulatory compliance dashboard.",
@@ -485,9 +485,9 @@ export default {
           ["HDInsight", "Managed OSS clusters (Hadoop/Kafka/HBase)", "Must keep OSS cluster compatibility", "New designs that fit Fabric/Databricks"],
         ] },
         { title: "Migration Tool Matrix", h: ["From → To", "Tool", "Mode"], r: [
-          ["Discovery / assessment (servers, SQL, web apps)", "Azure Migrate", "Agentless appliance, dependency analysis, TCO"],
+          ["Discovery / assessment (servers, SQL, web apps)", "Azure Migrate (now Azure Catalyst)", "Agentless appliance, dependency analysis, TCO"],
           ["VMware/Hyper-V/Physical → Azure VM", "Azure Migrate: Server Migration", "Replicate, then cutover"],
-          ["SQL Server → SQL DB / MI / SQL VM", "Azure Database Migration Service (DMS)", "Online or offline"],
+          ["SQL Server → SQL DB / MI / SQL VM", "Azure Database Migration Service (DMS)", "Online or offline (SQL DB: offline only)"],
           ["SQL Server 2016+ → SQL MI (near-zero downtime)", "Managed Instance link", "Distributed AG replication, then cutover"],
           ["Oracle → Azure SQL", "SQL Server Migration Assistant (SSMA) for Oracle", "Schema convert + data move"],
           ["MySQL/PG → Flexible Server", "DMS / PostgreSQL migration service", "Online or offline"],
@@ -536,7 +536,7 @@ export default {
         "Always Encrypted with Secure Enclaves: server can compare/sort encrypted columns without seeing plaintext. Enables WHERE/LIKE/ORDER BY.",
         "TDE on by default for SQL DB/MI. Use CMK if you need to control/rotate the key or revoke access.",
         "VM disk encryption for new designs = encryption at host. Azure Disk Encryption retires Sep 15, 2028.",
-        "AzCopy for online bulk copy — always the answer for scripted blob/file transfer. Storage Mover for managed, repeatable NAS-to-Azure migrations.",
+        "AzCopy for scripted blob/file copies (about 1 TB or less). Storage Mover for managed migrations into Azure Storage, especially above 1 TB.",
       ],
     },
     {
@@ -576,7 +576,7 @@ export default {
           ["Active-active multi-region", "Near zero (async seconds) or 0 with strong/sync data", "Near zero, automatic", "Front Door + per-region stamps + Cosmos DB multi-region writes", "Highest"],
           ["Active-passive (warm standby)", "Seconds-minutes", "Minutes", "SQL failover group, scaled-down app in DR region, Front Door/Traffic Manager", "High"],
           ["Pilot light", "Seconds-minutes (data replicated)", "Minutes-hours (scale out compute)", "ASR or replicated data + IaC to build compute", "Medium"],
-          ["Backup & restore (cold)", "Hours (backup frequency)", "Hours-days", "Azure Backup + GRS vault + Cross Region Restore, IaC redeploy", "Lowest"],
+          ["Backup & restore (cold)", "Hours (up to 36 h when restoring VMs in the second region)", "Hours-days", "Azure Backup + GRS vault + Cross Region Restore, IaC redeploy", "Lowest"],
         ] },
         { title: "HA Pattern by Service", h: ["Service", "In-region HA", "Cross-region DR"], r: [
           ["Compute (VM)", "Availability Zones (or Sets)", "Azure Site Recovery"],
@@ -705,7 +705,7 @@ export default {
         { t: "ACI", d: "Per-second billed single containers / container groups. No orchestration. Ideal for short jobs, CI agents, burst." },
         { t: "Container Apps", d: "Serverless containers w/ KEDA scaling, Dapr, revisions, scale-to-zero. Linux-only. No K8s API exposed. Jobs for run-to-completion work." },
         { t: "Container Apps jobs", d: "Run-to-completion containers. Triggers: manual, schedule (cron, UTC), event (KEDA scaler, e.g., queue depth). No ingress/Dapr." },
-        { t: "AKS", d: "Managed K8s control plane. You run node pools. Networking: Azure CNI Overlay (default choice), Azure CNI, Cilium dataplane; kubenet retires Mar 31, 2028." },
+        { t: "AKS", d: "Managed K8s. AKS Standard: you run node pools and upgrades. AKS Automatic: Azure runs them. Networking: Azure CNI Overlay (default choice), Azure CNI, Cilium dataplane; kubenet retires Mar 31, 2028." },
         { t: "Functions", d: "Event-driven serverless. Plans: Flex Consumption (recommended serverless), Consumption (legacy), Premium, Dedicated (App Service), Container Apps." },
         { t: "Logic Apps", d: "Workflow orchestration (designer-based, 1,400+ connectors). Standard (single-tenant, VNet, stateful/stateless) or Consumption (multi-tenant, pay per action)." },
         { t: "Azure Batch", d: "Job scheduler for large-scale parallel and HPC workloads on pools of VMs (Spot, GPU, MPI). You bring the app; Batch handles pools, queueing, retries." },
@@ -745,7 +745,7 @@ export default {
         { t: "ExpressRoute FastPath", d: "Sends ER traffic directly to VNet VMs, bypassing the ER gateway data path. Needs Ultra Performance, ErGw3AZ, or ErGwScale (10+ units)." },
         { t: "ExpressRoute Global Reach", d: "Links two ER circuits so on-prem sites talk to each other over the Microsoft backbone." },
         { t: "Cloud Adoption Framework (CAF)", d: "Microsoft's adoption guidance: Strategy → Plan → Ready (landing zones) → Adopt (migrate/modernize) with Govern, Secure, Manage throughout." },
-        { t: "Azure Migrate", d: "Hub for discovery + assessment (agentless appliance, dependency analysis, business case/TCO) and migration of servers, databases, and web apps." },
+        { t: "Azure Migrate (now Azure Catalyst)", d: "Hub for discovery + assessment (agentless appliance, dependency analysis, business case/TCO) and migration of servers, databases, and web apps." },
       ],
       tables: [
         { title: "Compute Selection Matrix", h: ["Workload", "Pick", "Why"], r: [
@@ -966,7 +966,7 @@ export default {
         "Bastion SKUs: Developer (free, shared, one VM at a time), Basic, Standard (scaling, native client, file copy, shareable links), Premium (session recording, private-only).",
         "Azure DDoS: Network Protection covers all public IPs in protected VNets (+ rapid response, cost protection). IP Protection per-IP, fewer extras.",
         "CAF: Strategy → Plan → Ready → Adopt, with Govern/Secure/Manage. Build the landing zone (Ready) before migrating at scale.",
-        "Start every migration with Azure Migrate discovery + assessment (dependency analysis, right-sizing, business case). App Service Migration Assistant is end-of-life → Azure Migrate web app migration.",
+        "Start every migration with Azure Migrate (renamed Azure Catalyst in November 2026) discovery + assessment (dependency analysis, right-sizing, business case). App Service Migration Assistant is end-of-life → Azure Migrate web app migration.",
       ],
     },
   ],
@@ -977,9 +977,9 @@ export default {
       { label: "Load Balancer (the BIG four)", items: [
         { t: "Azure Front Door", d: "Global. L7 (HTTP/HTTPS). Anycast. Caching + WAF + URL routing baked in.", r: "Pick when: multi-region HTTPS, edge caching, global WAF. SKU: Standard/Premium (classic retires Mar 31, 2027)." },
         { t: "Application Gateway", d: "Regional. L7 (HTTP/HTTPS). URL/host-based routing, optional WAF.", r: "Pick when: regional HTTPS w/ routing or WAF. v2 only (v1 retired Apr 28, 2026)." },
-        { t: "Azure Load Balancer", d: "Regional. L4 (TCP/UDP). Internal or public.", r: "Pick when: TCP/UDP, non-HTTP, internal VNet LB. Standard SKU only (Basic retired Sep 30, 2025)." },
+        { t: "Azure Load Balancer", d: "Regional, plus a Global tier for cross-region failover. L4 (TCP/UDP). Internal or public.", r: "Pick when: TCP/UDP, non-HTTP, internal VNet LB. Standard SKU only (Basic retired Sep 30, 2025)." },
         { t: "Traffic Manager", d: "Global. DNS-based (NOT a data path). Returns an endpoint based on routing method.", r: "Pick when: any protocol globally, or non-HTTP global LB. 6 routing methods (priority, weighted, performance, geographic, multivalue, subnet)." },
-      ], tip: "Global+HTTPS = Front Door. Global+anything = Traffic Manager. Regional+HTTPS = App Gateway. Regional+TCP/UDP = Load Balancer." },
+      ], tip: "Global+HTTPS = Front Door. Global+anything = Traffic Manager. Regional+HTTPS = App Gateway. Regional+TCP/UDP = Load Balancer (its Global tier fails over between regions)." },
 
       { label: "API Gateway / Ingress / Edge Policy", items: [
         { t: "API Management (APIM)", d: "API gateway and API product layer: policies, rate limits, quotas, subscriptions, versions, revisions, transformations, developer portal.", r: "Pick when: APIs need governance, throttling, consumer onboarding, request/response rewrite, JWT validation, client cert auth, or monetized products." },
@@ -1006,16 +1006,16 @@ export default {
       ], tip: "Default = NoSQL/Core. Others exist ONLY for compatibility/migration. Greenfield always = Core." },
 
       { label: "Sync (on-prem to Entra ID)", items: [
-        { t: "Entra Connect Sync", d: "Heavyweight on-prem server. Full feature set. Forests must be reachable from the sync server.", r: "Pick when: complex hybrid, PTA/federation setup, device writeback, custom sync rules." },
+        { t: "Entra Connect Sync", d: "Heavyweight on-prem server. Full feature set. Forests must be reachable from the sync server.", r: "Pick when: complex hybrid, PTA/federation setup, custom sync rules, over 150,000 objects per domain." },
         { t: "Entra Cloud Sync", d: "Lightweight cloud-managed agents. Multi-forest, disconnected forests. Group provisioning to AD.", r: "Pick when: multiple disconnected forests, M&A, simpler topologies, easier ops. Can run alongside Connect Sync." },
         { t: "ADFS (Federation)", d: "On-prem federation server. Authentication delegated entirely on-prem.", r: "Pick when: 3rd-party MFA, smart cards, complex claims rules. Avoid otherwise." },
       ], tip: "Default sync = Connect Sync (or Cloud Sync for simpler/disconnected). Multi-forest disconnected = Cloud Sync. Federation = ADFS (only when forced)." },
 
       { label: "Authentication Method", items: [
         { t: "Password Hash Sync (PHS)", d: "Hash of hash synced to Entra. Cloud authenticates.", r: "Pick when: simplest, cheapest, cloud-resilient, leaked-credential detection. Default recommendation." },
-        { t: "Pass-through Authentication (PTA)", d: "On-prem agent validates against AD in real-time. No hash in cloud.", r: "Pick when: policy bans password hashes in cloud. ALWAYS pair with PHS as backup." },
+        { t: "Pass-through Authentication (PTA)", d: "On-prem agent validates against AD in real-time. No hash in cloud.", r: "Pick when: policy bans password hashes in cloud, or on-prem account state, password policy or sign-in hours must apply at once. Pair with PHS as backup where hashes are allowed." },
         { t: "Federation (ADFS)", d: "Auth delegated to on-prem ADFS.", r: "Pick when: 3rd-party MFA, smart cards, sign-in audit on-prem." },
-      ], tip: "PHS = default. PTA = compliance-driven (no cloud hash). Federation = old-world or smart-card SSO." },
+      ], tip: "PHS = default. PTA = no cloud hash, or AD rules enforced at once. Federation = old-world or smart-card SSO." },
 
       { label: "Storage (which one for files?)", items: [
         { t: "Blob Storage", d: "Object storage. Block/append/page blobs. Hot/Cool/Cold/Archive tiers.", r: "Pick when: unstructured data, backups, media, data lake (with Data Lake Gen2 / hierarchical NS)." },
@@ -1028,7 +1028,7 @@ export default {
       { label: "Container Hosting", items: [
         { t: "Azure Container Instances (ACI)", d: "Single container/group, no orchestration. Per-second billing.", r: "Pick when: short-lived jobs, simple containers, CI/CD agents." },
         { t: "Azure Container Apps", d: "Serverless containers with KEDA scaling, Dapr, scale-to-zero, jobs. Linux only.", r: "Pick when: microservices without Kubernetes ops burden. Modern default for containers." },
-        { t: "Azure Kubernetes Service (AKS)", d: "Managed Kubernetes control plane. You run nodes (or use Virtual Nodes/ACI).", r: "Pick when: full K8s API needed, complex orchestration, existing K8s investment." },
+        { t: "Azure Kubernetes Service (AKS)", d: "Managed Kubernetes. AKS Standard: you run node pools. AKS Automatic: Azure runs nodes and upgrades.", r: "Pick when: full K8s API needed, complex orchestration, existing K8s investment." },
         { t: "App Service (containers)", d: "PaaS web app that happens to take a container.", r: "Pick when: web app/API where you want PaaS conveniences (slots, scaling, certs)." },
       ], tip: "Single = ACI. Microservices but no K8s ops = Container Apps. Need K8s API = AKS. Web app = App Service." },
 
@@ -1049,13 +1049,13 @@ export default {
       ], tip: "Cheap + encrypted = VPN. Private + predictable = ExpressRoute. Many sites = vWAN. PaaS to VNet = Private Endpoint. App to one on-prem service = Relay." },
 
       { label: "Migration Tools", items: [
-        { t: "Azure Migrate", d: "Hub for assessment + migration. Servers, databases, web apps; dependency analysis, business case.", r: "Pick when: starting any migration. Discovery + assessment + sizing + cost." },
-        { t: "Database Migration Service (DMS)", d: "DB migration with minimal downtime. Online and offline modes (portal/CLI/PowerShell).", r: "Pick when: SQL Server → SQL DB/MI/SQL VM, or open-source DB migrations." },
+        { t: "Azure Migrate (now Azure Catalyst)", d: "Hub for assessment + migration. Servers, databases, web apps; dependency analysis, business case.", r: "Pick when: starting any migration. Discovery + assessment + sizing + cost." },
+        { t: "Database Migration Service (DMS)", d: "DB migration with minimal downtime. Online and offline modes (portal/CLI/PowerShell). SQL Server to SQL DB is offline only.", r: "Pick when: SQL Server → SQL DB/MI/SQL VM, or open-source DB migrations." },
         { t: "Azure Site Recovery (ASR)", d: "DR replication. Also doubles as migration tool for VMs.", r: "Pick when: DR or VM migration with continuous replication." },
         { t: "Storage Migration Service (Windows)", d: "Windows Server feature to inventory and move file servers.", r: "Pick when: Windows file servers → Azure Files / new servers." },
         { t: "Data Box (family)", d: "Physical appliances for offline bulk transfer. Data Box 120 TB / 525 TB; Data Box Disk up to 5 x 8 TB. (Data Box Heavy retired.)", r: "Pick when: tens of TBs+ over a slow or busy link." },
         { t: "AzCopy / Azure Storage Mover", d: "Online file/blob bulk copy. Storage Mover = managed, repeatable migration jobs from NAS.", r: "Pick when: online transfer where bandwidth fits the window." },
-      ], tip: "Servers = Azure Migrate. DBs = DMS. DR doubles as migration = ASR. Physical = Data Box. Online transfer = AzCopy/Storage Mover." },
+      ], tip: "Servers = Azure Migrate. DBs = DMS. DR doubles as migration = ASR. Physical = Data Box. Online transfer = Storage Mover (above about 1 TB) or AzCopy (smaller, scripted)." },
 
       { label: "Vault (which one?)", items: [
         { t: "Recovery Services Vault", d: "Backups: Azure VMs, Azure Files, SQL/SAP HANA on VMs, on-prem (MARS/MABS). Houses Site Recovery.", r: "Same region as protected resource. Up to 500 vaults per subscription." },
@@ -1137,7 +1137,7 @@ export default {
       { name: "Azure Front Door", use: "Global L7 edge platform with anycast, WAF, acceleration, caching, and origin failover.", choose: "Use for multi-region HTTPS apps, global routing, edge WAF, CDN-like caching, and Premium Private Link origins.", not: "Client mutual TLS is preview only (Premium); use App Gateway/APIM when mTLS is a hard requirement.", cues: ["global HTTPS", "edge", "anycast", "origin group", "multi-region WAF"] },
       { name: "Application Gateway", use: "Regional L7 load balancer, reverse proxy, WAF, TLS termination, and path/host routing.", choose: "Use for regional HTTPS routing, private backends, WAF, and client certificate authentication/mTLS.", not: "Not global; not an API product lifecycle service.", cues: ["regional WAF", "URL routing", "host routing", "mTLS", "private backend"] },
       { name: "Application Gateway for Containers / AGIC", use: "Azure-native Kubernetes ingress options backed by Application Gateway capabilities.", choose: "Use when AKS ingress needs Azure L7 routing, WAF, Gateway API patterns, or App Gateway integration.", not: "Not needed for simple non-Kubernetes App Service/API deployments.", cues: ["AKS ingress", "Gateway API", "Kubernetes routing", "WAF for AKS"] },
-      { name: "Azure Load Balancer", use: "Regional Layer 4 TCP/UDP load balancing.", choose: "Use for internal or public TCP/UDP load balancing, non-HTTP protocols, and VM/VMSS backend pools.", not: "No WAF, no path routing, no HTTP policy, no API throttling.", cues: ["TCP", "UDP", "L4", "internal LB", "non-HTTP"] },
+      { name: "Azure Load Balancer", use: "Layer 4 TCP/UDP load balancing. Regional, plus a Global tier for cross-region failover.", choose: "Use for internal or public TCP/UDP load balancing, non-HTTP protocols, and VM/VMSS backend pools.", not: "No WAF, no path routing, no HTTP policy, no API throttling.", cues: ["TCP", "UDP", "L4", "internal LB", "non-HTTP"] },
       { name: "Traffic Manager", use: "DNS-based global traffic distribution.", choose: "Use for global routing across any protocol when DNS-level routing is enough.", not: "Not in the data path; no TLS termination, no WAF, no caching.", cues: ["DNS routing", "priority", "weighted", "performance routing", "any protocol"] },
     ] },
     { category: "Compute + Containers", color: "#10B981", services: [
@@ -1446,11 +1446,11 @@ export default {
         "├── No on-prem AD, cloud-only? → Cloud-only users in Entra. Done.",
         "└── Yes, hybrid?",
         "    ├── Sync method?",
-        "    │   ├── Single/connected forests, full features (PTA, device writeback)? → Entra Connect Sync",
+        "    │   ├── Single/connected forests, full features (PTA, custom sync rules)? → Entra Connect Sync",
         "    │   └── Multi-forest, disconnected, lighter ops? → Entra Cloud Sync",
         "    └── Authentication method?",
         "        ├── Simplest, most resilient? → PHS (Password Hash Sync)",
-        "        ├── Compliance bans hash in cloud? → PTA (Pass-through Auth)",
+        "        ├── Compliance bans hash in cloud, or AD sign-in rules must apply at once? → PTA (Pass-through Auth)",
         "        │   → PAIR with PHS as backup (\"PHS as backup for PTA\")",
         "        └── Need 3rd-party MFA, smart cards, sign-in audit on-prem?",
         "            → Federation (ADFS or 3rd-party STS)",
@@ -1476,12 +1476,12 @@ export default {
     { title: "Migration Strategy", color: "#F97316",
       tree: [
         "What are you migrating?",
-        "├── Discovery / assessment first → Azure Migrate (always start here)",
+        "├── Discovery / assessment first → Azure Migrate, now Azure Catalyst (always start here)",
         "├── Servers / VMs?",
         "│   ├── Lift-and-shift VM? → Azure Migrate: Server Migration",
         "│   └── Modernize to App Service / containers? → Azure Migrate web app assessment + migration / containerize",
         "├── Databases?",
-        "│   ├── SQL Server → SQL DB / MI / SQL VM? → DMS (online or offline)",
+        "│   ├── SQL Server → SQL DB / MI / SQL VM? → DMS (online or offline; SQL DB offline only)",
         "│   ├── SQL Server 2016+ → MI, near-zero downtime? → Managed Instance link",
         "│   ├── Oracle → Azure SQL? → SSMA for Oracle",
         "│   └── MySQL/Postgres → Flexible Server? → DMS / PostgreSQL migration service",
@@ -1600,12 +1600,12 @@ export default {
         "└── Different cost centers / departments? → separate Subscriptions",
       ],
       combos: [
-        "Tags + Policy 'Modify' effect: enforce tag inheritance from RG (since tags don't auto-inherit).",
+        "Tags + Policy 'Modify' effect: enforce tag inheritance from RG (since tags don't auto-inherit). For cost reports only, Cost Management has its own tag inheritance setting.",
         "Initiatives + DeployIfNotExists: enforce config AND remediate non-compliant resources.",
         "MG hierarchy + RBAC inheritance; deployment stacks add deny settings on what they manage.",
       ],
       antipatterns: [
-        "Tags do NOT inherit. Use Policy Modify effect to push them down.",
+        "Tags do NOT inherit. Use Policy Modify effect to push them down, or Cost Management tag inheritance for cost reports only.",
         "Don't dump every resource into one sub. Sub-level limits (cores, requests) get hit.",
         "Don't use Blueprints for new designs. Deployment stacks + template specs supersede them.",
       ] },
@@ -1725,7 +1725,7 @@ export default {
         "    → Fabric mirroring (Azure SQL, Cosmos DB, others)",
       ],
       combos: [
-        "Event Hubs → Stream Analytics → Power BI / Cosmos DB: real-time dashboards and alerts.",
+        "Event Hubs → Stream Analytics → Cosmos DB: real-time aggregates and alerts. Live dashboards → Fabric Real-Time Intelligence (the Power BI output stops Oct 31, 2027).",
         "ADF self-hosted IR → ADLS Gen2 → Databricks → Fabric/Power BI: hybrid ingestion to lakehouse.",
         "Cosmos DB/Azure SQL → Fabric mirroring → Lakehouse/Warehouse → Power BI Direct Lake.",
         "OneLake shortcuts to existing ADLS Gen2: analyze in place without copying.",
@@ -1752,7 +1752,7 @@ export default {
     { phrase: "lift-and-shift SQL Server with full instance features", a: "Azure SQL Managed Instance" },
     { phrase: "modern cloud-native SQL app", a: "Azure SQL Database" },
     { phrase: "very large DB (>4TB) and fast scale/restore", a: "SQL DB Hyperscale (up to 128 TB)" },
-    { phrase: "automatic failover w/ single read-write endpoint (SQL)", a: "Failover group (SQL DB or MI)" },
+    { phrase: "regional failover w/ single read-write endpoint (SQL)", a: "Failover group (SQL DB or MI). Customer-managed is recommended: you trigger it" },
     { phrase: "encrypt SQL columns where DBA can't see plaintext", a: "Always Encrypted (Secure Enclaves if comparisons needed)" },
     { phrase: "multi-region active-active writes (NoSQL)", a: "Cosmos DB w/ multi-region writes" },
     { phrase: "graph relationships / social / fraud", a: "Cosmos DB Gremlin API" },
@@ -1865,10 +1865,10 @@ export default {
         "Why not Front Door alone: it routes users to the nearest region but does not replicate or accept writes to data.",
       ] },
     { domain: "identity", s: "Design must enforce that NO storage account is created without HTTPS-only and TLS 1.2 minimum, across all subscriptions in the tenant.",
-      a: "Azure Policy initiative containing 'Secure transfer required' (Deny) + 'Minimum TLS version' (Deny, or Modify to remediate). Assign at the top-level (intermediate root) management group so every current and future subscription inherits it. Use exemptions for justified exceptions.",
+      a: "Azure Policy initiative containing 'Secure transfer required' (Deny) + 'Minimum TLS version' (Deny, or Modify to remediate). Assign at the top-level (intermediate root) management group, and make it the default group for new subscriptions, so every current and future subscription inherits it. Use exemptions for justified exceptions.",
       why: [
         "Why not RBAC: RBAC limits who can create storage accounts, not which configuration is allowed.",
-        "Why not assigning per subscription: new subscriptions would be missed; a management group assignment inherits automatically.",
+        "Why not assigning per subscription: new subscriptions would be missed; a management group assignment is inherited by every subscription in that group.",
         "Why not resource locks: locks block changes/deletes but never validate HTTPS/TLS settings.",
       ] },
     { domain: "bcdr", s: "A bank requires that backup of finance VMs cannot be deleted by anyone for 7 years, even by global admins.",
@@ -1956,7 +1956,7 @@ export default {
         "Why not tags: tags organize resources; they don't prevent deletion.",
       ] },
     { domain: "identity", s: "Department heads need to see their team's Azure spend separately, but team workloads run in the same shared subscription.",
-      a: "Tags (e.g., costCenter, owner, team) + Cost Management views/budgets filtered by tag (or cost allocation rules). Use Policy 'Modify' to enforce/inherit tags. Longer term, consider separate subscriptions per cost center.",
+      a: "Tags (e.g., costCenter, owner, team) + Cost Management views/budgets filtered by tag (or cost allocation rules). Turn on tag inheritance in Cost Management for the reports; use Policy 'Modify' when the resources themselves need the tags. Longer term, consider separate subscriptions per cost center.",
       why: [
         "Why not management groups: they organize subscriptions; they can't split spend inside one shared subscription.",
         "Why not RBAC: RBAC controls access, not cost reporting dimensions.",
@@ -2255,7 +2255,7 @@ export default {
     { n: "Azure Managed Redis overview", p: "What is Azure Managed Redis", url: "https://learn.microsoft.com/en-us/azure/redis/overview" },
     { n: "Azure App Configuration overview", p: "What is Azure App Configuration", url: "https://learn.microsoft.com/en-us/azure/azure-app-configuration/overview" },
     { n: "API Management v2 tiers", p: "API Management v2 tiers overview", url: "https://learn.microsoft.com/en-us/azure/api-management/v2-service-tiers-overview" },
-    { n: "Azure Migrate overview", p: "About Azure Migrate", url: "https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview" },
+    { n: "Azure Migrate (now Azure Catalyst) overview", p: "About Azure Catalyst (formerly Azure Migrate)", url: "https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview" },
     { n: "Storage migration and data transfer options", p: "Azure Storage migration overview Data Box AzCopy", url: "https://learn.microsoft.com/en-us/azure/storage/common/storage-migration-overview" },
   ],
 };

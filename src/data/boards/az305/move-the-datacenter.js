@@ -47,7 +47,7 @@ export default {
     app: "app-service",
   },
   notes: {
-    migrate: "Azure Migrate is where every migration starts: agentless discovery, dependency analysis and sizing. It also replicates VMs for cutover.",
+    migrate: "Azure Migrate, now called Azure Catalyst, is where every migration starts: agentless discovery, dependency analysis and sizing. It also replicates VMs for cutover.",
     vm: "Replicated VMware VMs become Azure VMs. This is a rehost: little changes, so it is the fastest move.",
     dms: "Database Migration Service moves SQL Server online or offline. Online keeps the source live until the final cutover.",
     sqlmi: "SQL Managed Instance keeps SQL Agent, cross-database queries and other instance features. SQL Database does not.",
@@ -70,7 +70,7 @@ export default {
   ],
   trap: "Match the tool to the job: Azure Migrate assesses, DMS moves databases, Data Box moves bulk data offline. Site Recovery and AzCopy do none of those jobs well.",
   takeaways: [
-    "Start every migration with Azure Migrate discovery and sizing.",
+    "Start every migration with Azure Migrate (now Azure Catalyst): discovery and sizing.",
     "SQL Agent or cross-database queries = Managed Instance, not SQL Database.",
     "Huge data, slow link = Data Box. Online and scripted = AzCopy.",
   ],
@@ -83,7 +83,7 @@ export default {
     {
       twist: "The company buys a fast dedicated link, and the archive shrinks to 2 TB.",
       affects: ["box"],
-      answer: "A shipped appliance is no longer worth the wait. Copy online instead with AzCopy for a one-off script, or Azure Storage Mover for managed, repeatable jobs. Both are free of shipping time.",
+      answer: "A shipped appliance is no longer worth the wait. Copy online instead. Azure Storage Mover is the managed choice for moves above about 1 TB. AzCopy suits smaller, scripted copies. Neither needs shipping time.",
     },
   ],
   review: [

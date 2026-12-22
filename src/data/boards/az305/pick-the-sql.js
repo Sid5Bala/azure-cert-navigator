@@ -50,7 +50,7 @@ export default {
   takeaways: [
     "New app: Azure SQL Database. Instance features: Managed Instance. OS access: SQL Server on a VM.",
     "Serverless pauses one idle database. An elastic pool shares compute across many.",
-    "Past 4 TB means Hyperscale, up to 128 TB. Managed Instance has no Hyperscale tier.",
+    "Azure SQL Database past 4 TB = Hyperscale (to 128 TB). Managed Instance has no Hyperscale but holds 32 TB.",
   ],
   curveballs: [
     {

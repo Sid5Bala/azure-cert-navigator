@@ -44,7 +44,7 @@ export default {
     pipeline: "Entra ID trusts the OIDC token GitHub issues for the workflow. The federated credential sits on an app registration or a user-assigned managed identity.",
     config: "App Configuration holds non-secret settings and feature flags, with labels per environment. Secrets stay in Key Vault and are referenced from it.",
     onprem: "Private Access gives per-app access to any TCP or UDP app through an outbound connector, with Conditional Access on each app. It replaces the VPN.",
-    recert: "An access review asks managers to confirm access on a schedule. With auto-apply, access that is denied or not reviewed is removed. Needs Entra ID P2.",
+    recert: "Managers confirm access on a schedule. Auto-apply removes denied access. For people nobody reviewed, set If reviewers don't respond to Remove access. Needs Entra ID P2.",
   },
   decoys: [
     { card: "client-secret", why: "A client secret is a long-lived password that must be stored and rotated, and it can leak. Both identity rows ask for nothing stored at all." },
@@ -66,7 +66,7 @@ export default {
     {
       twist: "Remote staff now need only one on-premises intranet web app, from any browser, with nothing installed on their devices.",
       affects: ["onprem"],
-      answer: "Switch to Entra application proxy. It publishes the web app through an outbound-only connector, pre-authenticates with Entra ID and Conditional Access, and needs only a browser. Private Access needs the Global Secure Access client on each device. Add Kerberos constrained delegation for SSO to Windows-auth apps.",
+      answer: "Switch to Entra application proxy. It publishes the app through an outbound-only connector, pre-authenticates with Entra ID and Conditional Access, and needs only a browser. Private Access normally needs the Global Secure Access client (Edge option in preview). Add Kerberos constrained delegation for Windows-auth SSO.",
     },
     {
       twist: "The solution must also let five web apps share one identity that exists before any of them is deployed.",

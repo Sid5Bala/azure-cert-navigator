@@ -62,13 +62,13 @@ export default {
   notes: {
     jit: "PIM makes the group eligible for Owner instead of holding it. Members activate with approval and MFA, and the role expires by itself.",
     guardrails: "An initiative bundles the policies (allowed regions, required tags, diagnostics) into one assignment at the management group, with one compliance view.",
-    org: "A top-level management group sits above every subscription. Policy and roles assigned here are inherited by all of them, new ones included.",
-    access: "Assign roles to Entra groups, not individuals, at the management group. People come and go, the assignment stays.",
+    org: "Everything below this group inherits its policy and roles. New subscriptions start under the tenant root, so make this the default group for them.",
+    access: "Assign roles to Entra groups, not individuals. The platform team gets its roles at the management group, workload teams on their own subscription.",
     platform: "Platform subscriptions hold the hub network and central logs. The platform team owns them, so app teams cannot break shared services.",
-    workload: "A subscription per workload gives each one its own quota, bill and admin boundary. New ones land in the tree and inherit everything.",
+    workload: "A subscription per workload gives each one its own quota, bill and admin boundary. Once it sits in the right management group, it inherits everything.",
     stack: "A deployment stack deploys the baseline as one unit, from a Bicep file or a template spec. Its deny settings block edits and deletes by anyone you have not excluded.",
     cost: "Cost Management groups spend by tag across every subscription, so finance sees one line per cost centre. Budgets and exports use the same view.",
-    tags: "Tags such as costCentre label the resources. Tags are not inherited, so a Policy Modify rule copies them down from the subscription or resource group.",
+    tags: "Tags such as costCentre label resources. They are not inherited, so Policy Modify copies them down. For cost reports only, Cost Management can inherit them itself.",
   },
   decoys: [
     { card: "blueprints", why: "Blueprints retires on January 31, 2027. New designs use template specs and deployment stacks for deployments, and Azure Policy for the rules." },
@@ -77,17 +77,17 @@ export default {
   ],
   walkthrough: [
     { nodes: ["root", "org"], text: "Everything hangs off the tenant root group. Leave it clean and create one top-level management group for the organisation beneath it." },
-    { nodes: ["guardrails", "org"], text: "Assign the policy initiative once at that group. Every subscription below is evaluated, including ones created next year." },
-    { nodes: ["jit", "access", "org"], text: "Roles go to Entra groups at the same scope. Owner is only eligible through PIM, so nobody holds it day to day." },
+    { nodes: ["guardrails", "org"], text: "Assign the policy initiative once at that group. Every subscription below is evaluated. Make it the default group for new subscriptions, so next year's are covered too." },
+    { nodes: ["jit", "access", "org"], text: "Platform team roles go to Entra groups at the same scope. Workload teams get theirs on their own subscription. Owner is only eligible through PIM, so nobody holds it day to day." },
     { nodes: ["org", "platform", "hub"], text: "A Platform management group holds the subscriptions for the hub network and central logs, run by the platform team." },
     { nodes: ["org", "workload", "stack"], text: "Each workload gets its own subscription under a Landing zones management group. A deployment stack lays down the baseline and denies changes to it." },
     { nodes: ["tags", "cost"], text: "Policy stamps a cost centre tag on every resource. Cost Management groups the bill by that tag for chargeback." },
   ],
   trap: "Blueprints is the old exam answer and retires January 31, 2027. Repeatable, protected environments now mean template specs plus deployment stacks.",
   takeaways: [
-    "Assign policy and roles at a management group. Every subscription below inherits, new ones included.",
+    "Assign policy at a management group, and make it the default group so new subscriptions inherit too.",
     "Policy says what can exist. RBAC says who can act. A lock only stops deletes and edits.",
-    "Tags are not inherited. Copy them down with a Policy Modify rule, then group costs by tag.",
+    "Tags are not inherited. Policy Modify copies them down. For cost reports, Cost Management can do it.",
   ],
   curveballs: [
     {
@@ -110,7 +110,7 @@ export default {
     {
       node: "guardrails",
       text: "The policy initiative is assigned to each of the 40 subscriptions so that every one of them is covered.",
-      flaw: { why: "A subscription created tomorrow gets no assignment, so the rules do not reach future subscriptions.", fix: "Assign the initiative once at the top-level management group." },
+      flaw: { why: "A subscription created tomorrow gets no assignment, so the rules do not reach future subscriptions.", fix: "Assign the initiative once at the top-level management group, and make that the default group for new subscriptions." },
     },
     { node: "access", text: "Each app team's Entra group has Contributor on its own workload subscription and nothing above it." },
     {

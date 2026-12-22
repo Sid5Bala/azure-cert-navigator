@@ -21,7 +21,7 @@ export default {
     { id: "rsv", role: "VM backup vault", hint: "Holds scheduled backups of whole VMs on a policy you set. It is also the home for replication to another region.", x: 0, y: 2 },
     { id: "asr", role: "Regional DR", hint: "Continuously copies the VMs to another region so they can start there.", x: 3, y: 2 },
     { id: "immutable", role: "No-delete setting", hint: "Stops anyone shortening retention or deleting recovery points before they expire.", x: 0, y: 3 },
-    { id: "bvault", role: "Disk backup vault", hint: "Holds scheduled backups of standalone managed disks and blobs. A different vault type from the whole-VM one.", x: 1.5, y: 3 },
+    { id: "bvault", role: "Disk backup vault", hint: "Schedules backups of standalone managed disks and blobs. A different vault type from the whole-VM one.", x: 1.5, y: 3 },
     { id: "plan", role: "Failover rehearsal", hint: "Boots machines in a set order and lets you practise a failover with no impact on production.", x: 3, y: 3 },
     { id: "guard", role: "Second approver", hint: "Requires another person's approval, ideally from a different subscription, before critical vault operations.", x: 0, y: 4 },
     { id: "dr", role: "Paired region", hint: "The second region where the VMs start after a failover.", x: 3, y: 4, actor: "server" },
@@ -40,8 +40,8 @@ export default {
   cards: {
     "zone-vms": { short: "VMs in zones", name: "VMs spread across availability zones", what: "Each VM is pinned to a zone. Zones are separate datacenters in one region.", icon: "vm" },
     "immutable-vault": { short: "Immutable vault", name: "Immutable vault setting", what: "Blocks operations that shorten or delete recovery points. Locked is irreversible.", icon: "recovery-vault" },
-    "recovery-plan": { short: "Recovery plan + test", name: "Recovery plan with test failover", what: "Orders machines into boot groups with scripts. A test failover runs in an isolated network.", icon: "recovery-vault" },
-    "soft-delete": { short: "Soft delete alone", name: "Soft delete only", what: "Keeps deleted backups for a retention period. Someone with rights can still change the setting.", icon: "recovery-vault" },
+    "recovery-plan": { short: "Recovery plan + test", name: "Recovery plan with test failover", what: "Orders machines into boot groups with scripts. A test failover runs in an isolated network that you choose.", icon: "recovery-vault" },
+    "soft-delete": { short: "Soft delete alone", name: "Soft delete only", what: "Keeps deleted backups for 14 to 180 days. It is always on, but it only delays the loss.", icon: "recovery-vault" },
   },
   slots: {
     vms: "zone-vms",
@@ -63,23 +63,23 @@ export default {
   },
   decoys: [
     { card: "disk-snapshot", why: "A snapshot is a manual, crash-consistent copy of one disk. It has no schedule or retention policy and can be deleted by anyone with rights." },
-    { card: "soft-delete", why: "Soft delete keeps deleted backups for a while, but an admin with rights can still change it. Ransomware protection also needs immutability and approval." },
+    { card: "soft-delete", why: "Soft delete is always on, but it only keeps deleted backups for 14 to 180 days. It delays the loss. Ransomware protection also needs immutability and approval." },
     { card: "key-vault", why: "Key Vault stores secrets, keys and certificates. It is not a place for backups." },
     { card: "availability-set", why: "An availability set only spreads VMs inside one datacenter. It does not survive a datacenter failure the way zones do." },
   ],
   walkthrough: [
     { nodes: ["vms"], text: "The VMs run spread across availability zones, so one failed datacenter leaves the app running." },
     { nodes: ["vms", "rsv"], text: "A backup policy in the Recovery Services vault takes scheduled backups of every VM and keeps them for the retention you set." },
-    { nodes: ["admin", "rsv", "immutable"], text: "A compromised admin tries to delete the backups. The immutable vault setting refuses to remove or shorten any recovery point." },
+    { nodes: ["admin", "rsv", "immutable"], text: "A compromised admin tries to delete the backups. The immutable vault refuses to remove or shorten any recovery point. Until it is locked, the setting itself can be switched off." },
     { nodes: ["immutable", "guard"], text: "Other critical changes, such as turning off protection, need a second person's approval through the Resource Guard." },
-    { nodes: ["vms", "bvault"], text: "Standalone managed disks are protected in a Backup vault, a different vault type from the VM one." },
+    { nodes: ["vms", "bvault"], text: "Standalone managed disks use a Backup vault, a different vault type. Disk backups stay as snapshots in your subscription, so vault immutability does not cover them." },
     { nodes: ["vms", "asr", "plan", "dr"], text: "Site Recovery copies the VMs to the paired region. A recovery plan orders the failover, and a test failover rehearses it safely." },
   ],
   trap: "Backup and DR are different jobs. Backup recovers from deletion and ransomware. Site Recovery recovers from a lost region. A design needs both.",
   takeaways: [
     "Ransomware-proof = immutable vault plus soft delete plus a Resource Guard.",
     "Whole VMs = Recovery Services vault. Disks and blobs = Backup vault.",
-    "Always test failover. It runs in an isolated network.",
+    "Always test failover, in an isolated network that you choose.",
   ],
   curveballs: [
     {
@@ -102,7 +102,7 @@ export default {
     {
       node: "immutable",
       text: "Soft delete is on, so ransomware cannot destroy the backups.",
-      flaw: { why: "Soft delete only holds deleted data for a while. An admin account that can change the setting can still do damage.", fix: "Add an immutable vault (locked) and a Resource Guard." },
+      flaw: { why: "Soft delete only keeps deleted backups for 14 to 180 days. After that they are gone, so it delays the damage but does not block it.", fix: "Add an immutable vault (locked) and a Resource Guard." },
     },
     { node: "guard", text: "The Resource Guard lives in a different subscription, so a vault admin cannot approve their own changes." },
     {
@@ -111,6 +111,6 @@ export default {
       flaw: { why: "Azure VM backups use a Recovery Services vault. A Backup vault holds disks, blobs, PostgreSQL and AKS.", fix: "Back up the VMs to a Recovery Services vault." },
     },
     { node: "asr", text: "Site Recovery replicates the VMs to the paired region, with crash-consistent recovery points every 5 minutes." },
-    { node: "plan", text: "A test failover runs in an isolated network, so the rehearsal does not touch production." },
+    { node: "plan", text: "The test failover uses an isolated network the team picked, so the rehearsal does not touch production." },
   ],
 };

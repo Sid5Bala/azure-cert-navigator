@@ -6,7 +6,7 @@ export default {
   title: "Survive a region outage",
   tagline: "Active-passive across two regions, with no app changes.",
   brief:
-    "Contoso's storefront runs in one Azure region, and the board wants it to survive that region going dark. Build a warm standby in the paired region that takes over by itself, without anyone editing connection strings.",
+    "Contoso's storefront runs in one Azure region, and the board wants it to survive that region going dark. Build a warm standby in the paired region that can take over without anyone editing connection strings.",
   requirements: [
     "One global HTTPS entry with a WAF, and automatic failover to the standby",
     "The database fails over and apps keep the same connection string",
@@ -19,7 +19,7 @@ export default {
     { id: "shoppers", role: "Shoppers", hint: "Customers anywhere in the world.", x: 1.5, y: 0, actor: "users" },
     { id: "fd", role: "Global entry", hint: "One HTTPS address for everyone. Blocks web attacks at the edge and sends traffic to whichever region is healthy.", x: 1.5, y: 1 },
     { id: "app-a", role: "Main site", hint: "Runs the storefront in the main region and serves all traffic while healthy.", x: 0, y: 2 },
-    { id: "files", role: "Uploads", hint: "Stores product images. Must stay available if a whole region is lost.", x: 1.5, y: 2 },
+    { id: "files", role: "Uploads", hint: "Stores product images. The data must survive the loss of a whole region.", x: 1.5, y: 2 },
     { id: "app-b", role: "Standby site", hint: "A warm copy of the storefront in the second region, ready to take traffic.", x: 3, y: 2 },
     { id: "fog", role: "DB endpoint", hint: "One fixed address the apps use for the database. It points to whichever copy is the writer.", x: 1.5, y: 3 },
     { id: "sql-a", role: "Main database", hint: "Relational database serving the main region.", x: 0, y: 4 },
@@ -66,8 +66,8 @@ export default {
     files: "GZRS spreads data across zones, then copies it to the paired region. It survives a zone loss and a region loss.",
     fog: "A failover group gives a read-write listener that does not change. After a failover the apps keep the same connection string.",
     "sql-a": "Azure SQL Database in the main region is the writer until a failover.",
-    "sql-b": "The second-region database is a geo-secondary. The failover group promotes it when the main region fails.",
-    kv: "Key Vault replicates itself to the paired region (read-only during a failover), so both sites can read their secrets.",
+    "sql-b": "The second-region database is a geo-secondary. When the main region fails, you trigger the failover group and it becomes the writer, typically in under 60 seconds.",
+    kv: "Key Vault copies itself to the paired region, but Microsoft triggers the failover and it can take hours. A fast standby keeps a second vault there.",
   },
   decoys: [
     { card: "traffic-manager", why: "Traffic Manager only answers DNS queries. It has no WAF and no caching, and clients keep a cached DNS answer until it expires." },
@@ -80,13 +80,13 @@ export default {
     { nodes: ["fd", "app-a"], text: "While the main region is healthy, Front Door sends every request to the main site." },
     { nodes: ["app-a", "fog", "sql-a"], text: "The site talks to the failover group's listener, which points at the writer database in the main region." },
     { nodes: ["fog", "sql-b"], text: "Data is copied asynchronously to the standby database, so it is ready to take over. Copying is async, so a few seconds of data can be lost." },
-    { nodes: ["fd", "app-b", "files"], text: "If the main region fails, probes mark it unhealthy. Front Door sends users to the standby site, which reads uploads from GZRS." },
-    { nodes: ["kv", "app-a", "app-b"], text: "Both sites read secrets from Key Vault, which is already replicated to the paired region." },
+    { nodes: ["fd", "app-b", "files"], text: "If the main region fails, probes mark it unhealthy. Front Door sends users to the standby site. It can read the GZRS uploads once the storage account is failed over." },
+    { nodes: ["kv", "app-a", "app-b"], text: "Both sites read secrets from Key Vault. It is copied to the paired region, but Microsoft decides when that copy takes over. A second vault there avoids the wait." },
   ],
   trap: "Zone redundancy is not disaster recovery. It survives a zone, not a region. Regional DR needs a second region plus data copied to it.",
   takeaways: [
     "Global HTTPS failover = Front Door. Traffic Manager is DNS only.",
-    "SQL failover group = one listener. Geo-replication alone = manual.",
+    "Failover group = same connection string, you trigger it. Geo-replication = the connection string changes.",
     "ZRS is one region. GZRS adds the paired region.",
   ],
   curveballs: [
@@ -98,7 +98,7 @@ export default {
     {
       twist: "The database moves to SQL Managed Instance because the app needs SQL Agent jobs.",
       affects: ["sql-a", "sql-b"],
-      answer: "Swap both databases for Managed Instance. A failover group still works across two regions. Each instance sits in its own VNet, and those networks must be connected. Costs go up.",
+      answer: "Swap both databases for Managed Instance. A failover group still works across two regions. Each instance sits in its own VNet, and those networks must be connected. SQL Agent jobs and logins are not copied, so create them on the standby instance too.",
     },
   ],
   review: [
@@ -117,8 +117,8 @@ export default {
     {
       node: "sql-b",
       text: "Active geo-replication gives the apps a secondary that takes over on its own, with no change to the connection string.",
-      flaw: { why: "Active geo-replication has no listener and needs a manual failover. The connection string must be changed.", fix: "Put the databases in a failover group and use its listener." },
+      flaw: { why: "Active geo-replication has no listener and needs a manual failover. The connection string must be changed.", fix: "Put the databases in a failover group and use its listener. You still trigger the failover yourself." },
     },
-    { node: "kv", text: "One Key Vault is enough here because it is replicated automatically to the paired region." },
+    { node: "kv", text: "Key Vault copies its contents to the paired region automatically, but Microsoft decides when that copy takes over." },
   ],
 };

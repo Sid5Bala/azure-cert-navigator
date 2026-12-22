@@ -63,7 +63,7 @@ export default {
     {
       twist: "The VM workload must now recover with RPO and RTO of hours, and cost is the top concern.",
       affects: ["vms"],
-      answer: "Drop continuous replication and use Azure Backup with a geo-redundant vault and Cross Region Restore. RPO becomes the backup interval and RTO becomes the restore time. It costs far less than keeping replicas running.",
+      answer: "Drop continuous replication and use Azure Backup with a geo-redundant vault and Cross Region Restore. RTO becomes the restore time. RPO in the second region can reach 36 hours: a daily backup plus up to 12 hours to copy it. It costs far less than continuous replication.",
     },
     {
       twist: "The image store must also survive a zone failure in the main region without any failover.",

@@ -67,7 +67,7 @@ export default {
   },
   decoys: [
     { card: "activity-log", why: "The activity log keeps control-plane events for 90 days and then they are gone. It is a source to export with a diagnostic setting, not a place to keep things." },
-    { card: "workspace-each", why: "Many workspaces mean no single place to query and nothing for Sentinel to correlate across. Start with one and split only for residency or hard separation." },
+    { card: "workspace-each", why: "Many workspaces make querying and correlation harder, because you need cross-workspace queries. Start with one and split only for residency or hard separation." },
     { card: "mma", why: "The Log Analytics agent was retired on August 31, 2024, and it only ever collected guest OS data from VMs. Platform logs never needed an agent." },
     { card: "event-grid", why: "Event Grid pushes discrete events to handlers. It is not a diagnostic settings destination. Streaming logs to an outside SIEM is the job of Event Hubs." },
   ],
@@ -95,7 +95,7 @@ export default {
     {
       twist: "The solution must also make sure no telemetry travels over the public internet on its way to the workspace.",
       affects: ["appi", "law"],
-      answer: "Create an Azure Monitor Private Link Scope with a private endpoint in the virtual network, and add the workspace and Application Insights to it. Then block public ingestion and queries on both. Agents and apps now reach Azure Monitor over private addresses.",
+      answer: "Create an Azure Monitor Private Link Scope with a private endpoint in the virtual network. Add the workspace and Application Insights, plus a data collection endpoint for VMs that run Azure Monitor Agent. Then block public ingestion and queries. Agents and apps now reach Azure Monitor over private addresses.",
     },
     {
       twist: "The parent company replaces Splunk with Datadog, which has a native Azure integration.",

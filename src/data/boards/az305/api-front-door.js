@@ -54,14 +54,14 @@ export default {
     fd: "Front Door is the global edge: anycast entry, WAF policy, caching and origin failover. Premium adds managed rule sets and bot protection.",
     cache: "Azure Managed Redis is the current managed cache. APIM can use it as an external cache so hot responses skip the backend.",
     apim: "API Management applies rate limits and quotas per subscription, and validates the JWT before the call reaches the backend.",
-    entra: "Microsoft Entra ID issues the OAuth tokens. APIM checks the signature and claims with a validate-jwt policy.",
+    entra: "Microsoft Entra ID issues the OAuth tokens. APIM checks them with the validate-azure-ad-token policy, or with the generic validate-jwt.",
     pe: "A private endpoint puts the backend on a private IP. With public access off, only the gateway path can reach it.",
     flags: "App Configuration holds shared settings and feature flags, with labels per environment. Secrets stay in Key Vault.",
     app: "App Service hosts the API with no OS to manage. It is reached only through its private endpoint.",
     kv: "Key Vault stores certificates and secrets. Certificates can renew automatically, and apps read them with a managed identity.",
   },
   decoys: [
-    { card: "load-balancer", why: "Load Balancer is regional layer 4. It sees TCP, not HTTP, so it has no WAF, no API policies and no per-caller limits." },
+    { card: "load-balancer", why: "Load Balancer is layer 4. It sees TCP, not HTTP, so it has no WAF, no API policies and no per-caller limits. Its Global tier can fail over between regions, but adds none of these." },
     { card: "traffic-manager", why: "Traffic Manager only answers DNS. It has no WAF, no caching and never sits in the data path." },
     { card: "redis-old", why: "Azure Cache for Redis is retiring. New designs use Azure Managed Redis." },
     { card: "service-endpoint", why: "A service endpoint leaves the service on its public IP. It cannot give the backend a private address." },
@@ -84,7 +84,7 @@ export default {
     {
       twist: "The solution must also keep the API running if its main region fails.",
       affects: ["apim", "app"],
-      answer: "Run a second stack in another region. Use API Management Premium, which supports multi-region, and a second App Service with its own private endpoint. Front Door stays and lists both regions as origins.",
+      answer: "Run a second stack in another region. Use the classic Premium tier of API Management, the only one with multi-region (Premium v2 has none), and a second App Service with its own private endpoint. Front Door stays and lists both regions as origins.",
     },
     {
       twist: "The cache must now serve both regions with the same data.",
@@ -96,7 +96,7 @@ export default {
     {
       node: "fd",
       text: "Azure Load Balancer is the public entry, which blocks attacks and gives global failover.",
-      flaw: { why: "Load Balancer is regional and layer 4. It has no WAF and cannot fail over across regions on HTTP health.", fix: "Use Front Door with a WAF policy." },
+      flaw: { why: "Load Balancer is layer 4. Its Global tier can fail over between regions, but it has no WAF, so it blocks no web attacks.", fix: "Use Front Door with a WAF policy." },
     },
     { node: "apim", text: "API Management validates each caller's JWT and applies a rate limit before forwarding to the backend." },
     { node: "app", text: "The backend has a private endpoint and public network access is turned off, so callers cannot bypass the gateway." },

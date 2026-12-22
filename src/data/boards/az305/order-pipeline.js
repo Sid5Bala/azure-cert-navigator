@@ -61,7 +61,7 @@ export default {
   decoys: [
     { card: "queue-storage", why: "A storage queue is cheap and simple, but it has no sessions for ordering, no transactions and no dead-letter queue. Orders need all three." },
     { card: "app-gateway", why: "Application Gateway routes and filters HTTP in one region. It has no subscription keys and no per-caller quotas, so it cannot govern partners." },
-    { card: "stream-analytics", why: "Stream Analytics runs queries over a stream that another service took in. It needs Event Hubs in front of it and keeps nothing for replay." },
+    { card: "stream-analytics", why: "Stream Analytics runs queries over a stream that another service took in. It needs an input such as Event Hubs or IoT Hub, and keeps nothing for replay." },
   ],
   walkthrough: [
     { nodes: ["shop", "apim", "api"], text: "A shopper or partner places an order. API Management checks the key or token and the caller's rate limit, then passes the call to the order API." },

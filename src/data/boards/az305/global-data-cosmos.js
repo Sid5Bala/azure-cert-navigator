@@ -44,7 +44,7 @@ export default {
   ],
   cards: {
     "multi-write": { short: "Multi-region writes", what: "Account setting: every region accepts writes. Conflicts are settled by last writer wins unless you set a custom policy." },
-    session: { short: "Session", name: "Session consistency", what: "A user always reads their own writes. Other users may briefly see older data. The default level." },
+    session: { short: "Session", name: "Session consistency", what: "Within a session, users read their own writes. Others may briefly see older data. API servers must share the session token. The default level." },
     strong: { short: "Strong", name: "Strong consistency", what: "Every read returns the latest committed write, whichever region answers." },
     "pk-user": { short: "Key: /userId", name: "Partition key /userId", what: "Partition by the shopper's ID: millions of distinct values, and every cart lookup filters on it." },
     "pk-country": { short: "Key: /country", name: "Partition key /country", what: "Partition by the shopper's country: a few dozen distinct values." },
@@ -78,10 +78,10 @@ export default {
   walkthrough: [
     { nodes: ["shoppers", "fd", "api-am", "api-eu", "api-as"], text: "A shopper opens the site. Front Door sends the request to the closest healthy regional API." },
     { nodes: ["api-eu", "db", "writes"], text: "The API writes the cart to Cosmos DB in its own region. Multi-region writes means no trip to a far-away primary." },
-    { nodes: ["db", "consistency"], text: "The next page reads the cart back. Session consistency guarantees the shopper sees the item they just added." },
+    { nodes: ["db", "consistency"], text: "The next page reads the cart back. Session consistency shows the shopper the item they just added, as long as the API passes the session token along." },
     { nodes: ["db", "pk"], text: "Carts are spread by /userId. One shopper's cart sits in one logical partition, so reads are cheap and no partition runs hot." },
     { nodes: ["db", "throughput"], text: "On sale day autoscale raises the RU/s toward the maximum. At night it falls back to 10% of it." },
-    { nodes: ["db", "feed"], text: "Every cart write appears in the change feed. A function picks it up and updates the stock hold." },
+    { nodes: ["db", "feed"], text: "New and updated carts appear in the change feed: the latest version only, no deletes. A function picks them up and updates the stock hold." },
   ],
   trap: "Strong consistency and multi-region writes cannot be combined. A write-anywhere design uses Session or weaker.",
   takeaways: [
@@ -93,19 +93,19 @@ export default {
     {
       twist: "The solution must also guarantee that checkout never reads a stale cart, from any region, even right after a write.",
       affects: ["writes", "consistency"],
-      answer: "That is Strong consistency, and Strong is not allowed with multi-region writes. Switch to a single write region with Strong. The price: shoppers far from that region write more slowly, every write waits for other regions to confirm, and reads cost about twice the RUs.",
+      answer: "That is Strong consistency, and Strong is not allowed with multi-region writes. Switch to a single write region with Strong. The price: far shoppers write more slowly, every write waits for other regions, and reads cost about twice the RUs. If regions are over 5,000 miles apart, ask Azure support to allow it first.",
     },
     {
       twist: "The solution must also merge both versions when two regions change the same cart at once, instead of dropping one.",
       affects: ["writes"],
-      answer: "Keep multi-region writes, but replace the default last-writer-wins rule with a custom conflict resolution policy: a stored procedure that merges the two carts. Nothing else moves. You now own that merge code and must test it.",
+      answer: "Keep multi-region writes, but use a custom conflict resolution policy: a stored procedure that merges the two carts. It can only be set when a container is created (API for NoSQL), so create a new one and move the carts. You now own that merge code and must test it.",
     },
   ],
   review: [
     {
       node: "consistency",
       text: "The account uses Strong consistency, with multi-region writes enabled, so every region shows the newest cart.",
-      flaw: { why: "Strong consistency is not available on an account with multi-region writes.", fix: "Use Session. It still guarantees that a shopper reads their own writes." },
+      flaw: { why: "Strong consistency is not available on an account with multi-region writes.", fix: "Use Session. Within a session, a shopper still reads their own writes." },
     },
     { node: "pk", text: "The carts container is partitioned by /userId, and the cart page always queries with the shopper's user ID." },
     {

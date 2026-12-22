@@ -17,7 +17,7 @@ export default {
     { id: "api", role: "Always-on web API: test in staging, then swap it live", hint: "Managed web hosting with a live staging copy. No OS to patch." },
     { id: "event", role: "A few lines of code that run when a queue message arrives", hint: "Runs on a trigger for a few seconds, then the bill stops." },
     { id: "micro", role: "Container microservices: scale to zero, no cluster to manage", hint: "Containers that scale on HTTP or queue load, with the orchestrator hidden from you." },
-    { id: "k8s", role: "Platform team needs the Kubernetes API, Helm and operators", hint: "Full orchestrator control. You run the node pools and the upgrades." },
+    { id: "k8s", role: "Platform team needs the Kubernetes API, Helm and operators", hint: "Full orchestrator control. You also run the node pools and upgrades, unless you pick the automatic mode." },
     { id: "render", role: "Render 50,000 independent frames overnight, cheaply", hint: "Queues thousands of tasks, runs them across a pool of machines and retries the failures." },
     { id: "one", role: "One container, run once on demand, nothing to orchestrate", hint: "Starts a single container in seconds and bills per second. No environment, no scaling." },
   ],
@@ -31,11 +31,11 @@ export default {
     one: "aci",
   },
   notes: {
-    legacy: "Admin rights on the OS means a virtual machine. It is the only host here that hands you the operating system, and the patching with it.",
+    legacy: "Lasting admin rights on the OS mean a VM, and you patch it. A Windows web app that only needs install scripts can use Managed Instance on App Service.",
     api: "App Service is managed web hosting. Deployment slots, on the Standard tier and up, give the staging copy and the swap.",
     event: "Functions run code on a trigger and bill per execution. Flex Consumption is the recommended serverless plan.",
     micro: "Container Apps scales containers with KEDA, down to zero. Kubernetes is underneath, but you never touch it.",
-    k8s: "Needing the Kubernetes API itself is the reason to choose AKS. Azure runs the control plane; you run node pools and upgrades.",
+    k8s: "Needing the Kubernetes API itself is the reason to choose AKS. With AKS Standard you run node pools and upgrades. AKS Automatic does it for you.",
     render: "Batch schedules the tasks, manages the VM pool and retries failures. Spot VMs in the pool cut the cost of interruptible work.",
     one: "Container Instances runs one container group with no orchestrator and bills per second. Ideal for a short one-off job.",
   },
@@ -46,7 +46,7 @@ export default {
   ],
   trap: "AKS is not the default for containers. Pick it only when you need the Kubernetes API. Otherwise Container Apps, or Container Instances for one simple container.",
   takeaways: [
-    "OS access = VM. Web app or API = App Service. Trigger-driven code = Functions.",
+    "Lasting OS admin access = VM. Web app or API = App Service. Trigger-driven code = Functions.",
     "One container = Container Instances. Microservices = Container Apps. Kubernetes API = AKS.",
     "Thousands of parallel tasks on VM pools = Batch, with Spot VMs for cost.",
   ],
@@ -71,7 +71,7 @@ export default {
     {
       node: "micro",
       text: "The microservices run on AKS with KEDA, because Container Apps cannot scale on queue length.",
-      flaw: { why: "Container Apps has KEDA built in and scales on queue length, down to zero. AKS adds node pools and upgrades that nobody asked for.", fix: "Use Container Apps with a queue scale rule and a minimum of 0 replicas." },
+      flaw: { why: "Container Apps has KEDA built in and scales on queue length, down to zero. AKS adds a whole Kubernetes cluster that nobody asked for.", fix: "Use Container Apps with a queue scale rule and a minimum of 0 replicas." },
     },
     { node: "render", text: "The render pool uses Spot VMs, and Batch reruns any task whose node is evicted." },
     {

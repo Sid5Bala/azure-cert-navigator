@@ -39,11 +39,11 @@ export default {
     auto: "lifecycle",
   },
   notes: {
-    cool: "Cool suits data kept 30 days or more that is rarely read. It stays online, so reads are still instant.",
+    cool: "Cool suits data kept 30 days or more that is read now and then. It stays online, so reads are still instant. Rarely read and kept 90 days or more? Use Cold.",
     archive: "Archive is the cheapest place to keep data nobody reads. Rehydrating takes hours at standard priority.",
     worm: "A locked immutability policy stops edits and deletes until retention ends, even for admins. This is what regulators ask for.",
     smb: "Azure Files Premium is managed SMB on SSD. No servers to run, and Windows clients map it directly.",
-    hana: "NetApp Files gives sub-millisecond latency and very high throughput. It is the answer for SAP HANA, and it costs the most.",
+    hana: "NetApp Files gives sub-millisecond latency and very high throughput. It is the answer for SAP HANA. It usually costs more than Azure Files.",
     lake: "Data Lake Storage Gen2 is blob storage with a hierarchical namespace and POSIX ACLs. That is what analytics engines want.",
     auto: "Lifecycle rules move or delete blobs on age or last access. Define them once and the tiering runs itself.",
   },
@@ -52,9 +52,9 @@ export default {
     { card: "blob", why: "Plain Blob Storage has no SMB file shares and no SSD-provisioned file performance. It is object storage." },
     { card: "resource-lock", why: "A resource lock stops someone deleting the storage account. It does nothing to protect the data inside." },
   ],
-  trap: "Archive is offline. If the data must open in milliseconds, it belongs in Cool, even when it is rarely read.",
+  trap: "Archive is offline. If the data must open in milliseconds, keep it online: Cool if it is read now and then (30+ days), Cold if it is rarely read (90+ days).",
   takeaways: [
-    "Hot, Cool, Archive trade storage cost against access cost and speed.",
+    "Hot, Cool, Cold, Archive: storage gets cheaper, reads get dearer. Only Archive is offline.",
     "Compliance retention = immutable storage with a locked policy.",
     "Files Premium for SMB. NetApp for SAP HANA. ADLS Gen2 for analytics.",
   ],
@@ -62,12 +62,12 @@ export default {
     {
       twist: "The old scans must now open within a few minutes, not hours, when auditors ask.",
       affects: ["archive"],
-      answer: "Archive cannot promise that. Move the scans to Cool (or Cold), which stay online and open in milliseconds. You pay more to store them and more to read them. Lifecycle rules can still age them down.",
+      answer: "Archive cannot promise that. Move the scans to Cool (or Cold), which stay online and open in milliseconds. You pay more to store them than in Archive, but reads from Cool cost less. A lifecycle rule can still move them from Cool to Cold, but not back to Archive.",
     },
     {
       twist: "The HANA team drops SAP HANA, and the volumes now only need standard SMB shares at lower cost.",
       affects: ["hana"],
-      answer: "NetApp Files is no longer justified. Azure Files fits the SMB need. Pick Premium (SSD) if latency still matters, or a standard HDD tier if cost wins. NetApp is the costliest option, so do not keep it for ordinary shares.",
+      answer: "NetApp Files is no longer justified. Azure Files fits the SMB need. Pick Premium (SSD) if latency still matters, or a standard HDD tier if cost wins. NetApp usually costs more and needs a pool of at least 1 TiB, so do not keep it for ordinary shares.",
     },
   ],
   review: [

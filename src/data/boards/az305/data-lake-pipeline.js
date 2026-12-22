@@ -112,7 +112,7 @@ export default {
     {
       node: "ir",
       text: "Data Factory uses its default Azure integration runtime to copy from the SQL Server in the company datacenter.",
-      flaw: { why: "The Azure integration runtime cannot reach a server on a private on-premises network.", fix: "Install a self-hosted integration runtime on a machine that can reach the SQL Server." },
+      flaw: { why: "The default Azure integration runtime cannot reach a server on a private on-premises network.", fix: "Install a self-hosted integration runtime on a machine that can reach the SQL Server." },
     },
     { node: "stream", text: "Stream Analytics reads the hub through its own consumer group, so it does not interfere with the other readers." },
     { node: "serve", text: "A OneLake shortcut exposes the curated Delta tables to Fabric in place, so nothing is copied before the warehouse queries them." },

@@ -12,7 +12,7 @@ export const AZURE_CARDS = [
   // ---- Compute ----
   c("vm", "Azure Virtual Machines", "Virtual Machine", "Virtual-Machine", "IaaS server. You own the OS, patching and scaling.", "Legacy apps or anything that needs full OS control."),
   c("vmss", "Virtual Machine Scale Sets", "VM Scale Set", "VM-Scale-Sets", "A fleet of identical VMs that autoscales and spreads across zones.", "Scale-out VM workloads behind a load balancer."),
-  c("availability-set", "Availability set", "Availability Set", "Availability-Sets", "Spreads VMs across fault and update domains inside one datacenter.", "Only when the region or VM size has no zones."),
+  c("availability-set", "Availability set", "Availability Set", "Availability-Sets", "Spreads VMs across fault and update domains inside one datacenter.", "No zones for the region or VM size, or VMs that need very low latency between them."),
   c("managed-disk", "Azure managed disks", "Managed Disk", "Disks", "Block storage for a VM: Standard HDD/SSD, Premium SSD, Premium SSD v2 or Ultra.", "Every VM disk. Not shared file storage."),
   c("disk-snapshot", "Disk snapshot", "Snapshot", "Disks-Snapshots", "Point-in-time, crash-consistent copy of one disk. Manual, no schedule.", "A quick copy before a risky change."),
   c("compute-gallery", "Azure Compute Gallery", "Compute Gallery", "Azure-Compute-Galleries", "Stores and replicates VM image versions across regions.", "Roll the same golden image out everywhere."),
@@ -25,7 +25,7 @@ export const AZURE_CARDS = [
   c("logic-apps", "Azure Logic Apps", "Logic Apps", "Logic-Apps", "Low-code workflows with hundreds of connectors.", "Approvals and SaaS integration without writing code."),
   c("aci", "Azure Container Instances", "Container Inst.", "Container-Instances", "Runs a container group with no orchestrator, billed per second.", "Short jobs and simple single containers. No autoscale."),
   c("container-apps", "Azure Container Apps", "Container Apps", "Container-Apps-Environments", "Serverless containers with revisions, KEDA scaling and scale to zero.", "Microservices without running Kubernetes."),
-  c("aks", "Azure Kubernetes Service", "AKS", "Kubernetes-Services", "Managed Kubernetes control plane. You run the node pools.", "You need the Kubernetes API or its ecosystem."),
+  c("aks", "Azure Kubernetes Service", "AKS", "Kubernetes-Services", "Managed Kubernetes. With AKS Standard you run the node pools. AKS Automatic runs them for you.", "You need the Kubernetes API or its ecosystem."),
   c("acr", "Azure Container Registry", "Container Registry", "Container-Registries", "Private registry for container images. Premium adds private endpoints and geo-replication.", "Store and pull your own images."),
   c("batch", "Azure Batch", "Batch", "Batch-Accounts", "Schedules large parallel and HPC jobs across pools of VMs.", "Thousands of independent compute tasks."),
   c("bicep", "Bicep / ARM template", "Bicep", "Templates", "Declarative infrastructure as code for Azure resources.", "Repeatable deployments you can review and what-if."),
@@ -42,7 +42,7 @@ export const AZURE_CARDS = [
   c("route-table", "Route table (UDR)", "Route Table", "Route-Tables", "User-defined routes that override Azure's default routing for a subnet.", "Force traffic through a firewall or appliance."),
   c("public-ip", "Public IP address", "Public IP", "Public-IP-Addresses", "A Standard SKU, static public address for a load balancer, gateway or VM.", "Anything that must be reached from the internet."),
   c("nat-gateway", "Azure NAT Gateway", "NAT Gateway", "NAT", "Outbound-only internet access for a subnet from fixed public IPs.", "Predictable outbound addresses, no inbound."),
-  c("load-balancer", "Azure Load Balancer", "Load Balancer", "Load-Balancers", "Regional layer 4 (TCP/UDP) balancer, public or internal. Standard is closed until an NSG allows traffic.", "Non-HTTP traffic or an internal tier."),
+  c("load-balancer", "Azure Load Balancer", "Load Balancer", "Load-Balancers", "Layer 4 (TCP/UDP) balancer, public or internal. Regional, with a Global tier for failover between regions. Closed until an NSG allows traffic.", "Non-HTTP traffic or an internal tier."),
   c("app-gateway", "Azure Application Gateway", "App Gateway", "Application-Gateways", "Regional layer 7 balancer with path routing, TLS termination and optional WAF.", "Regional HTTPS routing or WAF."),
   c("waf", "Azure Web Application Firewall", "WAF", "Web-Application-Firewall-Policies(WAF)", "OWASP rule policy attached to Application Gateway or Front Door.", "Block common web attacks."),
   c("front-door", "Azure Front Door", "Front Door", "Front-Door-and-CDN-Profiles", "Global layer 7 entry point with anycast, caching, WAF and origin failover.", "Multi-region HTTPS apps."),
@@ -63,16 +63,16 @@ export const AZURE_CARDS = [
 
   // ---- Storage ----
   c("storage-account", "Storage account", "Storage Account", "Storage-Accounts", "The container for blobs, files, queues and tables. It sets redundancy and networking.", "General purpose v2 is the default choice."),
-  c("blob", "Azure Blob Storage", "Blob Storage", "Blob-Block", "Object storage with Hot, Cool, Cold and Archive tiers.", "Unstructured data, backups and static files."),
+  c("blob", "Azure Blob Storage", "Blob Storage", "Blob-Block", "Object storage with Hot, Cool, Cold and Archive tiers. Smart tier moves blobs between the first three for you.", "Unstructured data, backups and static files."),
   c("files", "Azure Files", "Azure Files", "Azure-Fileshares", "Managed SMB and NFS file shares.", "Lift-and-shift file shares."),
   c("queue-storage", "Queue Storage", "Storage Queue", "Storage-Queue", "Simple, cheap message queue. No ordering guarantees or sessions.", "Basic decoupling of background work."),
   c("table-storage", "Table Storage", "Table Storage", "Table", "Low-cost key-attribute NoSQL store inside a storage account.", "Simple lookups at very low cost."),
-  c("adls", "Data Lake Storage Gen2", "Data Lake Gen2", "Data-Lake-Storage-Gen1", "Blob storage with a hierarchical namespace and POSIX-style ACLs.", "Analytics and big data lakes."),
+  c("adls", "Azure Data Lake Storage (Gen2)", "Data Lake Gen2", "Data-Lake-Storage-Gen1", "Blob storage with a hierarchical namespace and POSIX-style ACLs.", "Analytics and big data lakes."),
   c("file-sync", "Azure File Sync", "File Sync", "Storage-Sync-Services", "Syncs Windows file servers with an Azure file share and tiers cold files to the cloud.", "Branch offices that need a local cache."),
   c("netapp", "Azure NetApp Files", "NetApp Files", "Azure-NetApp-Files", "Enterprise NFS and SMB volumes with very low latency.", "SAP HANA, HPC and demanding file workloads."),
   c("data-box", "Azure Data Box", "Data Box", "Data-Box", "A physical device Microsoft ships to move large data sets offline.", "Tens of terabytes over a slow link."),
   c("storage-mover", "Azure Storage Mover", "Storage Mover", "Azure-Storage-Mover", "Managed online migration of file shares into Azure Storage.", "Move file servers without downtime."),
-  c("azcopy", "AzCopy", "AzCopy", null, "Command-line tool that copies blobs and files to, from and between storage accounts.", "Scripted bulk transfer."),
+  c("azcopy", "AzCopy", "AzCopy", null, "Command-line tool that copies blobs and files to, from and between storage accounts.", "Scripted copies, about 1 TB or less."),
 
   // ---- Data ----
   c("sql-database", "Azure SQL Database", "Azure SQL DB", "SQL-Database", "Managed single SQL database with serverless, Hyperscale and zone-redundant options.", "New cloud apps that need SQL."),
@@ -84,15 +84,15 @@ export const AZURE_CARDS = [
   c("cosmos-db", "Azure Cosmos DB", "Cosmos DB", "Azure-Cosmos-DB", "Globally distributed NoSQL database with tunable consistency and multi-region writes.", "Global low-latency or schema-flexible data."),
   c("managed-redis", "Azure Managed Redis", "Managed Redis", "Azure-Managed-Redis", "Managed in-memory cache. Successor to Azure Cache for Redis.", "Session state and hot reads."),
   c("synapse", "Azure Synapse Analytics", "Synapse", "Azure-Synapse-Analytics", "Data warehouse with SQL pools, Spark and pipelines.", "Existing enterprise warehousing."),
-  c("data-factory", "Azure Data Factory", "Data Factory", "Data-Factories", "Managed data integration: pipelines that copy and transform data.", "Scheduled ETL and ELT across many sources."),
+  c("data-factory", "Azure Data Factory", "Data Factory", "Data-Factories", "Managed data integration: pipelines that copy and transform data. Fabric Data Factory is the next generation.", "Scheduled ETL and ELT across many sources."),
   c("databricks", "Azure Databricks", "Databricks", "Azure-Databricks", "Managed Apache Spark and lakehouse platform.", "Large-scale data engineering and machine learning."),
-  c("stream-analytics", "Azure Stream Analytics", "Stream Analytics", "Stream-Analytics-Jobs", "Real-time SQL queries over event streams.", "Live dashboards and alerts on telemetry."),
+  c("stream-analytics", "Azure Stream Analytics", "Stream Analytics", "Stream-Analytics-Jobs", "Real-time SQL queries over event streams.", "Windowed queries and alerts on telemetry. For live dashboards, use Fabric Real-Time Intelligence."),
   c("data-explorer", "Azure Data Explorer", "Data Explorer", "Azure-Data-Explorer-Clusters", "Fast analytics over logs and time series using KQL.", "Interactive exploration of telemetry."),
   c("fabric", "Microsoft Fabric", "Fabric", null, "Unified analytics platform built on OneLake: lakehouse, warehouse, pipelines and Power BI.", "Microsoft's strategic analytics choice."),
 
   // ---- Integration ----
   c("service-bus", "Azure Service Bus", "Service Bus", "Azure-Service-Bus", "Enterprise messaging: queues and topics with sessions, transactions and dead-lettering.", "Ordered, reliable business messages."),
-  c("event-grid", "Azure Event Grid", "Event Grid", "Event-Grid-Topics", "Push-based routing of discrete events to handlers.", "React to something that happened."),
+  c("event-grid", "Azure Event Grid", "Event Grid", "Event-Grid-Topics", "Routes discrete events to handlers by push, or by pull from a namespace topic.", "React to something that happened."),
   c("event-hubs", "Azure Event Hubs", "Event Hubs", "Event-Hubs", "High-throughput event streaming, Kafka compatible.", "Telemetry and log firehoses."),
   c("apim", "Azure API Management", "API Management", "API-Management-Services", "API gateway with policies, quotas, versions and a developer portal.", "Govern and publish APIs."),
   c("app-config", "Azure App Configuration", "App Configuration", "App-Configuration", "Central store for settings and feature flags, with Key Vault references.", "Shared configuration across services."),
@@ -100,7 +100,7 @@ export const AZURE_CARDS = [
 
   // ---- Identity and governance ----
   c("entra-id", "Microsoft Entra ID", "Entra ID", "App-Registrations", "Cloud identity provider for users, groups, apps and sign-in.", "Every identity question starts here."),
-  c("entra-connect", "Entra Connect Sync", "Connect Sync", "Entra-Connect", "On-premises sync server with the full feature set, including device writeback.", "One forest that needs everything."),
+  c("entra-connect", "Entra Connect Sync", "Connect Sync", "Entra-Connect", "On-premises sync server with the full feature set, such as custom sync rules. It must reach every forest.", "Large or complex AD, over 150,000 objects per domain."),
   c("cloud-sync", "Entra Cloud Sync", "Cloud Sync", "Entra-Connect-Sync", "Lightweight cloud-managed sync agents. Handles disconnected forests.", "Multiple forests or simpler operations."),
   c("entra-ds", "Entra Domain Services", "Domain Services", "Entra-Domain-Services", "Managed domain with LDAP, Kerberos and NTLM. No domain controllers to run.", "Legacy apps that need a domain in Azure."),
   c("conditional-access", "Conditional Access", "Conditional Access", "Conditional-Access", "If-then sign-in policies: require MFA, a compliant device or a trusted location.", "Control how users sign in. Needs Entra ID P1."),
@@ -150,8 +150,8 @@ export const AZURE_CARDS = [
   c("resource-guard", "Resource Guard", "Resource Guard", "Resource-Guard", "Adds multi-user authorization to destructive vault operations.", "Stop one admin from deleting backups."),
   c("update-manager", "Azure Update Manager", "Update Manager", "Update-Management-Center", "Assesses and schedules OS patching across VMs and Arc servers.", "Patch compliance at scale."),
   c("automation", "Azure Automation", "Automation", "Automation-Accounts", "Runbooks that run on a schedule or a webhook.", "Scripted operational tasks."),
-  c("migrate", "Azure Migrate", "Azure Migrate", "Azure-Migrate", "Discovers, assesses and migrates servers, databases and web apps.", "Start every migration here."),
-  c("dms", "Database Migration Service", "DB Migration Svc", "Azure-Database-Migration-Services", "Moves databases to Azure, online or offline.", "Minimal-downtime database migration."),
+  c("migrate", "Azure Migrate (now Azure Catalyst)", "Azure Migrate", "Azure-Migrate", "Discovers, assesses and migrates servers, databases and web apps.", "Start every migration here."),
+  c("dms", "Database Migration Service", "DB Migration Svc", "Azure-Database-Migration-Services", "Moves databases to Azure, online or offline. SQL Server to Azure SQL Database is offline only.", "Minimal-downtime database migration."),
 
   // ---- AI ----
   c("foundry", "Microsoft Foundry", "Foundry", "AI-Foundry", "The Azure resource and portal for models, agents and Foundry Tools.", "The base of every AI-103 solution."),

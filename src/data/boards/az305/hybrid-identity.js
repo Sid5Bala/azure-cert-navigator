@@ -61,7 +61,7 @@ export default {
   },
   notes: {
     sync: "Cloud Sync runs lightweight agents in each forest, managed from the cloud. It is the only engine that syncs forests with no link between them.",
-    sso: "Seamless SSO signs users in with a Kerberos ticket from their domain-joined PC. It pairs with password hash sync, not with federation.",
+    sso: "Seamless SSO uses a Kerberos ticket from a domain-joined PC. It works with PHS or PTA, not federation. Entra joined and hybrid joined PCs use a primary refresh token.",
     method: "With password hash sync, Entra ID checks the password itself, so sign-in survives an on-premises outage. It also enables leaked-credential detection.",
     entra: "Entra ID is the identity provider for Microsoft 365 and the SaaS apps. Synced users sign in here with their AD password.",
     risk: "ID Protection spots leaked credentials and odd sign-ins, then hands user risk and sign-in risk to Conditional Access. Needs Entra ID P2.",
@@ -69,7 +69,7 @@ export default {
     pim: "PIM makes admins eligible instead of permanent. They activate a role with MFA and approval, and it expires by itself. Needs Entra ID P2.",
   },
   decoys: [
-    { card: "pta", why: "Pass-through agents check every password against on-premises AD. When those servers are down, nobody signs in. It is for when hashes may not leave AD." },
+    { card: "pta", why: "Pass-through agents check every password against on-premises AD. When those servers are down, nobody signs in. Pick it if hashes may not leave AD, or AD sign-in rules must apply at once." },
     { card: "adfs", why: "Federation sends every sign-in to an on-premises AD FS farm: more servers to run, and no sign-in when they are down. Pick it only when a requirement forces it." },
     { card: "entra-connect", why: "Connect Sync runs on one server that must reach every forest. These two forests have no network link, so it cannot sync them both." },
     { card: "entra-ds", why: "Domain Services is a managed domain in Azure for legacy LDAP and Kerberos apps. It does not bring on-premises users into Entra ID." },
@@ -84,7 +84,7 @@ export default {
   ],
   trap: "Pass-through authentication and federation both depend on on-premises servers. Only password hash sync keeps sign-in alive when the datacenter is down.",
   takeaways: [
-    "Password hash sync is the default. PTA only if hashes are banned from the cloud. AD FS only if forced.",
+    "Default: password hash sync. PTA: no cloud hashes, or AD rules must apply at once. AD FS: only if forced.",
     "Forests with no link between them mean Cloud Sync. Connect Sync must reach every forest.",
     "Conditional Access needs Entra ID P1. ID Protection and PIM need P2.",
   ],
@@ -92,7 +92,7 @@ export default {
     {
       twist: "The forests now have a two-way trust, and a new policy says no password hash of any kind may be stored in the cloud.",
       affects: ["method"],
-      answer: "Only the sign-in method changes: pass-through authentication, with at least three agents on-premises checking each password against AD. Cloud Sync does not configure it, so it is set up separately. The price is resilience: password hash sync can no longer be the backup, so an on-premises outage stops sign-ins.",
+      answer: "Only the sign-in method changes: pass-through authentication, with at least three on-premises agents. Cloud Sync does not configure it, so set it up separately. The price: with no hash sync as backup, an on-premises outage stops sign-ins. You also lose leaked-credential detection, which needs hash sync.",
     },
     {
       twist: "The forests are now connected, and the solution must also sync a domain that holds 300,000 objects.",
@@ -102,7 +102,7 @@ export default {
     {
       twist: "The solution must also force a secure password change when a user's credentials are found leaked online.",
       affects: ["ca"],
-      answer: "Add a Conditional Access policy on high user risk that requires a secure password change. ID Protection supplies the risk, and leaked-credential detection works because password hash sync is on. Synced users also need password writeback so the new password reaches AD. All of it needs Entra ID P2.",
+      answer: "Add a Conditional Access policy on high user risk that requires a secure password change. ID Protection supplies the risk, and leaked-credential detection works because password hash sync is on. Synced users also need password writeback to AD. The risk policy needs Entra ID P2. Writeback alone needs P1.",
     },
   ],
   review: [
