@@ -60,10 +60,10 @@ export default {
     secret: "Secret Manager stores the password with versions and IAM. The job reads it at run time, so nothing sensitive sits in code or config.",
     armor: "Model Armor screens prompts and responses for prompt injection, harmful content and sensitive data around the Gemini model.",
     bq: "Customer-managed encryption keys (CMEK) make BigQuery use a key the hospital controls. Revoking it makes the data unreadable.",
-    gemini: "Gemini models are called through Vertex AI. The assistant answers from the masked data, not from raw records.",
+    gemini: "Gemini models are called through Agent Platform (formerly Vertex AI). The assistant answers from the masked data, not from raw records.",
     kms: "Cloud KMS holds the customer-managed key. The hospital sets rotation and can disable it.",
     vpcsc: "A VPC Service Controls perimeter stops data leaving through Google APIs, even when the caller has valid credentials.",
-    audit: "Data Access audit logs show who read which data. Most services have them off until you enable them.",
+    audit: "Data Access audit logs show who read which data. BigQuery has them on at all times. Most other services have them off until you enable them.",
   },
   decoys: [
     { card: "google-keys", why: "Google-managed keys encrypt the data but the hospital has no control over them. The requirement says the hospital controls the key, so use CMEK in Cloud KMS." },
@@ -82,7 +82,7 @@ export default {
   takeaways: [
     "Mask first with Sensitive Data Protection, then analyse the masked copy.",
     "CMEK = your key in Cloud KMS. VPC Service Controls = no leaving the perimeter.",
-    "Model Armor guards the AI. Data Access logs must be switched on.",
+    "Model Armor guards the AI. Data Access logs are off by default, except for BigQuery.",
   ],
   curveballs: [
     {
@@ -93,7 +93,7 @@ export default {
     {
       twist: "The solution must also let a research project in another folder query the dataset.",
       affects: ["vpcsc"],
-      answer: "Do not remove the perimeter. Add the research project to it, or write an ingress rule that allows only that identity and that dataset. Allow the narrowest access that works.",
+      answer: "Do not remove the perimeter. Add the research project to it, or write both an ingress and an egress rule for that identity and project. Rules cannot name one dataset, so limit the dataset itself with IAM.",
     },
   ],
   review: [

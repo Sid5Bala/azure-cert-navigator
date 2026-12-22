@@ -32,13 +32,13 @@ export default {
     staff: "gemini-enterprise",
   },
   notes: {
-    summary: "A Gemini model on Vertex AI takes video, images and text in, and reasons over them. It writes a summary, which labeling APIs cannot.",
-    open: "Model Garden lists Google, partner and open models, such as Gemma or Llama. You deploy one to Vertex AI or call it as a managed API.",
-    search: "Vertex AI Search indexes your own data, including product catalogs, and returns grounded answers. No model to build.",
-    bot: "Conversational Agents (Dialogflow CX) models a conversation as flows and pages, and handles voice. Generative answers can sit inside the flow.",
+    summary: "A Gemini model on Agent Platform (formerly Vertex AI) takes in video, images and text and reasons over them. It writes a summary, which labeling APIs cannot.",
+    open: "Model Garden lists Google, partner and open models, such as Gemma or Llama. You deploy one to Agent Platform or call it as a managed API.",
+    search: "Agent Search (formerly Vertex AI Search) indexes your own data and returns grounded answers. Its version for product catalogs is AI Commerce Search.",
+    bot: "Conversational Agents (Dialogflow CX) models a conversation as flows, handles voice and can add generative answers. CX Agent Studio is the newer builder.",
     invoice: "Document AI has pretrained processors for invoices. They return named fields such as supplier, date and total, not just raw text.",
     calls: "Speech-to-Text is built for transcription at scale. It returns the spoken words, with timestamps, and nothing to train.",
-    staff: "Gemini Enterprise gives employees agents and search over company data, plus NotebookLM. It is for the workforce, not for shoppers.",
+    staff: "The Gemini Enterprise app (now also called Gemini for business) gives employees agents, search over company data and NotebookLM. It is not for shoppers.",
   },
   decoys: [
     { card: "vision-api", why: "Vision API finds labels and reads text in images. It returns raw text, not named invoice fields, so Document AI is the better fit." },
@@ -47,9 +47,9 @@ export default {
   ],
   trap: "Pick by the job. A narrow job on one input type (fields, transcripts, labels) goes to a pretrained API. Open-ended reasoning goes to a Gemini model.",
   takeaways: [
-    "Narrow job, pretrained API. Open-ended reasoning, Gemini on Vertex AI.",
-    "Vertex AI Search for grounded answers. Conversational Agents for a bot.",
-    "Gemini Enterprise is for employees. Customer-facing products use the others.",
+    "Narrow job, pretrained API. Open-ended reasoning, Gemini on Agent Platform.",
+    "Agent Search for grounded answers. Conversational Agents for a bot.",
+    "The Gemini Enterprise app is for employees. Gemini Enterprise Agent Platform is for builders.",
   ],
   curveballs: [
     {
@@ -60,7 +60,7 @@ export default {
     {
       twist: "The support call transcripts must also be summarized into action items.",
       affects: ["calls"],
-      answer: "Keep Speech-to-Text for the words. Pass each transcript to a Gemini model on Vertex AI with a prompt that asks for action items. Transcription and summarizing are two different jobs.",
+      answer: "Keep Speech-to-Text for the words. Pass each transcript to a Gemini model on Agent Platform with a prompt that asks for action items. Transcription and summarizing are two different jobs.",
     },
   ],
   review: [
@@ -69,18 +69,18 @@ export default {
       text: "The team runs Vision API on each invoice and reads the supplier and total straight from the result.",
       flaw: { why: "Vision API returns text and its position. It does not know which text is the supplier or the total.", fix: "Use a Document AI invoice processor." },
     },
-    { node: "search", text: "Vertex AI Search is built over the product catalog, so a shopper's question gets an answer grounded in real items." },
+    { node: "search", text: "Agent Search is built over the product catalog, so a shopper's question gets an answer grounded in real items." },
     {
       node: "summary",
       text: "Video Intelligence API is used to write the five-bullet summary of the training video.",
-      flaw: { why: "It returns labels, shots and detected text. It does not write a summary.", fix: "Use a Gemini model on Vertex AI." },
+      flaw: { why: "It returns labels, shots and detected text. It does not write a summary.", fix: "Use a Gemini model on Agent Platform." },
     },
     { node: "calls", text: "Speech-to-Text turns the call audio into text, and the transcripts can then go to another service for analysis." },
     {
       node: "bot",
-      text: "A Vertex AI Search app is used as the phone bot, since it can already answer questions.",
+      text: "An Agent Search app is used as the phone bot, since it can already answer questions.",
       flaw: { why: "Search returns answers. It does not run a defined booking flow, so it cannot guide a caller through the steps.", fix: "Use Conversational Agents." },
     },
-    { node: "open", text: "Model Garden lets the team try a non-Gemini model and deploy it on Vertex AI, with no custom serving code." },
+    { node: "open", text: "Model Garden lets the team try a non-Gemini model and deploy it on Agent Platform, with no custom serving code." },
   ],
 };

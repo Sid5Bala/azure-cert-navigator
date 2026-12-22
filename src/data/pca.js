@@ -1,5 +1,5 @@
 // Google Cloud Professional Cloud Architect content module. Plain data only: see README.md for the schema.
-// The outline follows Google's exam guide v6.1 (the version with the Altostrat Media, Cymbal Retail,
+// The outline follows Google's current exam guide, checked December 22, 2026 (the version with the Altostrat Media, Cymbal Retail,
 // EHR Healthcare and KnightMotives Automotive case studies). The reference content is split into
 // part files in ./pca/ and merged here.
 import partA from "./pca/part-a.js";
@@ -11,11 +11,11 @@ const forDomain = (id, key) => parts.flatMap((p) => p.domains?.[id]?.[key] || []
 
 const DOMAINS = [
   { id: "design", title: "Design & Plan the Architecture", short: "Design", icon: "📐", weight: "~25%", color: "#4285F4", desc: "Turn business and technical requirements into compute, storage, network and migration choices, guided by the Well-Architected Framework." },
-  { id: "provision", title: "Manage & Provision Infrastructure", short: "Provision", icon: "🏗️", weight: "~18%", color: "#0F9D58", desc: "Network topologies, storage and compute configuration, plus Vertex AI pipelines, AI Hypercomputer and prebuilt AI APIs." },
-  { id: "security", title: "Security & Compliance", short: "Security", icon: "🔐", weight: "~19%", color: "#DB4437", desc: "IAM and the resource hierarchy, keys and secrets, perimeters, zero-trust access, supply chain, AI security and regulation." },
-  { id: "process", title: "Technical & Business Processes", short: "Process", icon: "🔁", weight: "~15%", color: "#F4B400", desc: "SDLC and CI/CD, testing, disaster recovery, cost and change management, and proving reliability before production." },
-  { id: "implement", title: "Manage Implementation", short: "Implement", icon: "🛠️", weight: "~11%", color: "#AB47BC", desc: "Advise delivery teams: deployment, API management, migration tooling, and working with Google Cloud from code and the CLI." },
-  { id: "operate", title: "Solution & Operations Excellence", short: "Operate", icon: "📈", weight: "~12%", color: "#00ACC1", desc: "Observability, alerting, release management, support and reliability practice from the operational excellence pillar." },
+  { id: "provision", title: "Manage & Provision Infrastructure", short: "Provision", icon: "🏗️", weight: "~17.5%", color: "#0F9D58", desc: "Network topologies, storage and compute configuration, plus Agent Platform (formerly Vertex AI) pipelines, AI Hypercomputer and prebuilt AI APIs." },
+  { id: "security", title: "Security & Compliance", short: "Security", icon: "🔐", weight: "~17.5%", color: "#DB4437", desc: "IAM and the resource hierarchy, keys and secrets, perimeters, zero-trust access, supply chain, AI security and regulation." },
+  { id: "process", title: "Technical & Business Processes", short: "Process", icon: "🔁", weight: "~15%", color: "#F4B400", desc: "SDLC and CI/CD, testing, disaster recovery, cost, change management and business continuity." },
+  { id: "implement", title: "Manage Implementation", short: "Implement", icon: "🛠️", weight: "~12.5%", color: "#AB47BC", desc: "Advise delivery teams: deployment, API management, migration tooling, and working with Google Cloud from code and the CLI." },
+  { id: "operate", title: "Solution & Operations Excellence", short: "Operate", icon: "📈", weight: "~12.5%", color: "#00ACC1", desc: "Observability, alerting, release management, support and reliability practice from the operational excellence pillar." },
   { id: "cases", title: "Case Studies", short: "Cases", icon: "📁", weight: "20–30%", color: "#FF7043", desc: "Two of the four published case studies appear in each exam. Know each company's constraints well enough to pick a design at a glance." },
 ];
 
@@ -26,7 +26,7 @@ export default {
   vendor: "gcp",
   level: "Professional",
   color: "#F97316",
-  skillsDate: "the v6.1 exam guide",
+  skillsDate: "the exam guide checked December 22, 2026",
   tagline: "Read the requirement, find the constraint that decides it, pick the managed service that fits.",
   studyGuide: "https://cloud.google.com/learn/certification/cloud-architect",
 
@@ -77,7 +77,7 @@ export default {
           "Cloud-first design approach",
         ] },
       ] },
-    { id: "provision", title: "Managing and provisioning a solution infrastructure", weight: "~18%",
+    { id: "provision", title: "Managing and provisioning a solution infrastructure", weight: "~17.5%",
       areas: [
         { title: "2.1 Configuring network topologies", bullets: [
           "Extending to on-premises environments (hybrid networking)",
@@ -102,18 +102,18 @@ export default {
           "Container orchestration",
           "Serverless computing",
         ] },
-        { title: "2.4 Leveraging Vertex AI for end-to-end ML workflows", bullets: [
-          "Vertex AI Pipelines to automate and orchestrate the ML lifecycle",
-          "Preparing for Vertex AI data integration",
+        { title: "2.4 Leveraging Gemini Enterprise Agent Platform (formerly Vertex AI) for end-to-end ML workflows", bullets: [
+          "Agent Platform Pipelines to automate and orchestrate the ML lifecycle",
+          "Preparing for Agent Platform data integration",
           "AI Hypercomputer: GPUs and TPUs for training and serving, consumption models, large-scale training",
         ] },
-        { title: "2.5 Configuring pre-built solutions or APIs with Vertex AI", bullets: [
+        { title: "2.5 Configuring prebuilt solutions or APIs with Agent Platform", bullets: [
           "Telling the Google AI APIs apart (Search, Conversation, Vision, Image, Video, Audio)",
           "Gemini Enterprise features (AI agents and NotebookLM)",
           "Integrating AI models from Model Garden",
         ] },
       ] },
-    { id: "security", title: "Designing for security and compliance", weight: "~19%",
+    { id: "security", title: "Designing for security and compliance", weight: "~17.5%",
       areas: [
         { title: "3.1 Designing for security", bullets: [
           "Identity and access management (IAM)",
@@ -152,12 +152,8 @@ export default {
           "Cost and resource optimization (CapEx and OpEx)",
           "Business continuity",
         ] },
-        { title: "4.3 Developing procedures to ensure reliability in production", bullets: [
-          "Chaos engineering",
-          "Penetration testing",
-        ] },
       ] },
-    { id: "implement", title: "Managing implementation", weight: "~11%",
+    { id: "implement", title: "Managing implementation", weight: "~12.5%",
       areas: [
         { title: "5.1 Advising development and operation teams", bullets: [
           "Application and infrastructure deployment",
@@ -175,7 +171,7 @@ export default {
           "Google API client libraries",
         ] },
       ] },
-    { id: "operate", title: "Ensuring solution and operations excellence", weight: "~12%",
+    { id: "operate", title: "Ensuring solution and operations excellence", weight: "~12.5%",
       areas: [
         { title: "6.1 Operational excellence pillar of the Well-Architected Framework", bullets: [
           "Principles and recommendations of the pillar",
@@ -207,7 +203,7 @@ export default {
   quiz: all("quiz"),
   docs: [
     { n: "Professional Cloud Architect certification", p: "Exam facts, guide and case studies", url: "https://cloud.google.com/learn/certification/cloud-architect" },
-    { n: "Exam guide v6.1 (PDF)", p: "The official outline", url: "https://services.google.com/fh/files/misc/v6.1_pca_professional_cloud_architect_exam_guide_english.pdf" },
+    { n: "Exam guide (PDF)", p: "The official outline", url: "https://services.google.com/fh/files/misc/professional_cloud_architect_exam_guide_english.pdf" },
     { n: "Case study: Altostrat Media", p: "Official case study", url: "https://services.google.com/fh/files/misc/v6.1_pca_altostrat_media_case_study_english.pdf" },
     { n: "Case study: Cymbal Retail", p: "Official case study", url: "https://services.google.com/fh/files/misc/v6.1_pca_cymbal_retail_case_study_english.pdf" },
     { n: "Case study: EHR Healthcare", p: "Official case study", url: "https://services.google.com/fh/files/misc/v6.1_pca_ehr_healthcare_case_study_english.pdf" },

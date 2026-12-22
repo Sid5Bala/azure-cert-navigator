@@ -38,7 +38,7 @@ export default {
     pg: "AlloyDB is PostgreSQL-compatible and built for high transaction speed and analytical queries on the same data.",
     global: "Spanner gives relational data with strong consistency across regions, and scales horizontally. Cloud SQL cannot.",
     mobile: "Firestore has client SDKs with offline cache and real-time listeners, which is what mobile sync needs.",
-    series: "Bigtable handles very high write rates and key-based reads. Design the row key well, because it is the only index.",
+    series: "Bigtable handles very high write rates and key-based reads. Design the row key well, because it is the main index.",
     warehouse: "BigQuery is a serverless warehouse for analytics. It is not meant for single-row app transactions.",
     cache: "Memorystore is managed Redis or Valkey in memory, so reads return in under a millisecond.",
   },

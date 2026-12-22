@@ -37,11 +37,11 @@ export default {
     { from: "batch", to: "scores" },
   ],
   cards: {
-    "gpu-training": { short: "Custom GPU training", name: "Vertex AI custom training on GPUs", what: "Runs your training code as a managed job on GPU machines from AI Hypercomputer. It stops when done.", icon: "ai-hypercomputer" },
-    "model-registry": { short: "Model Registry", name: "Vertex AI Model Registry", what: "Stores model versions with their metadata and metrics, and deploys them to endpoints or batch jobs.", icon: "vertex-ai" },
-    "vertex-endpoint": { short: "Online endpoint", name: "Vertex AI endpoint (online prediction)", what: "A managed HTTPS endpoint that returns a prediction per request in milliseconds.", icon: "vertex-ai" },
-    "batch-prediction": { short: "Batch prediction", name: "Vertex AI batch prediction", what: "Scores many rows from BigQuery or Cloud Storage in one job and writes the results back. No endpoint.", icon: "vertex-ai" },
-    "model-monitoring": { short: "Model monitoring", name: "Vertex AI Model Monitoring", what: "Watches serving data for skew and drift against the training data and sends alerts.", icon: "vertex-ai" },
+    "gpu-training": { short: "Custom GPU training", name: "Agent Platform custom training on GPUs (formerly Vertex AI)", what: "Runs your training code as a managed job on GPU machines from AI Hypercomputer. It stops when done.", icon: "ai-hypercomputer" },
+    "model-registry": { short: "Model Registry", name: "Agent Platform Model Registry (formerly Vertex AI)", what: "Stores model versions with their metadata and metrics, and deploys them to endpoints or batch jobs.", icon: "vertex-ai" },
+    "vertex-endpoint": { short: "Online endpoint", name: "Agent Platform endpoint for online prediction (formerly Vertex AI)", what: "A managed HTTPS endpoint that returns a prediction per request in milliseconds.", icon: "vertex-ai" },
+    "batch-prediction": { short: "Batch prediction", name: "Agent Platform batch prediction (formerly Vertex AI)", what: "Scores many rows from BigQuery or Cloud Storage in one job and writes the results back. No endpoint.", icon: "vertex-ai" },
+    "model-monitoring": { short: "Model monitoring", name: "Agent Platform Model Monitoring (formerly Vertex AI)", what: "Watches serving data for skew and drift against the training data and sends alerts.", icon: "vertex-ai" },
     "notebook-by-hand": { short: "Notebook, by hand", name: "Run the notebook by hand each month", what: "A person opens the notebook and runs the cells.", icon: "vertex-ai" },
     "vm-cron": { short: "VM with cron", name: "A VM with a cron job", what: "A Compute Engine VM that starts a training script on a schedule.", icon: "compute-engine" },
   },
@@ -57,7 +57,7 @@ export default {
   notes: {
     data: "BigQuery holds the customer history. Training and batch prediction can both read it directly with SQL.",
     train: "A custom training job runs your code on GPU machines and ends when training ends. You pay only while it runs.",
-    flow: "Vertex AI Pipelines runs the steps as one tracked workflow. Each run records its inputs and outputs, so it can be repeated and audited.",
+    flow: "Agent Platform Pipelines (formerly Vertex AI Pipelines) runs the steps as one tracked workflow. Each run records its inputs and outputs, so you can repeat it.",
     registry: "Model Registry holds every trained version. Deploying or rolling back means picking a version, not copying files.",
     endpoint: "An online endpoint keeps replicas ready, so the app gets a score in milliseconds. It autoscales with traffic.",
     batch: "Batch prediction starts, scores the whole table and stops. There is no server to pay for between runs.",
@@ -69,7 +69,7 @@ export default {
     { card: "vm-cron", why: "A VM with cron has to be built, patched and watched. It keeps no record of runs, and the VM bills while idle. A pipeline with a managed training job does not." },
   ],
   walkthrough: [
-    { nodes: ["flow", "train"], text: "On the first of the month, Vertex AI Pipelines starts the workflow. Each step and its inputs are recorded." },
+    { nodes: ["flow", "train"], text: "On the first of the month, Agent Platform Pipelines starts the workflow. Each step and its inputs are recorded." },
     { nodes: ["data", "train"], text: "The pipeline prepares features from BigQuery and starts a custom training job on GPUs. The job ends when training ends." },
     { nodes: ["train", "registry"], text: "The new model is saved to Model Registry as a numbered version with its evaluation metrics." },
     { nodes: ["registry", "endpoint", "app"], text: "The chosen version is deployed to an online endpoint. The account page asks it for a score and gets one in milliseconds." },
@@ -100,11 +100,11 @@ export default {
     },
   ],
   review: [
-    { node: "flow", text: "Each monthly retrain is a Vertex AI Pipelines run, so every run records its steps, inputs and outputs." },
+    { node: "flow", text: "Each monthly retrain is an Agent Platform Pipelines run, so every run records its steps, inputs and outputs." },
     {
       node: "train",
       text: "Training runs in a Cloud Run function with a long timeout, so there is no training service to learn.",
-      flaw: { why: "Functions are built for short event-driven code. A multi-hour GPU training run needs a managed training job.", fix: "Use Vertex AI custom training on GPUs." },
+      flaw: { why: "Functions are built for short event-driven code. A multi-hour GPU training run needs a managed training job.", fix: "Use Agent Platform custom training on GPUs." },
     },
     { node: "registry", text: "The pipeline registers every model version, so the team can roll back to last month's model by redeploying it." },
     {

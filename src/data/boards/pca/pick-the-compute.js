@@ -38,7 +38,7 @@ export default {
   },
   decoys: [
     { card: "vmware-engine", why: "VMware Engine moves vSphere VMs as they are. None of these workloads run on vSphere, and it is dedicated, costly hardware." },
-    { card: "bare-metal", why: "Bare Metal Solution is for workloads that cannot run on a VM at all, such as Oracle RAC. No row here needs that." },
+    { card: "bare-metal", why: "Bare Metal Solution is for workloads that cannot run on a VM at all. For Oracle, Google now points to Oracle Database@Google Cloud first. No row here needs either." },
   ],
   trap: "Pick on the deciding detail: root on the OS means a VM, the Kubernetes API means GKE, no cluster means Cloud Run, a tiny event handler means functions.",
   takeaways: [
@@ -55,7 +55,7 @@ export default {
     {
       twist: "The overnight jobs can no longer be restarted if they stop halfway.",
       affects: ["batch"],
-      answer: "Spot VMs can be reclaimed at any time, so uninterruptible work moves to standard Compute Engine VMs. You pay more, and a committed use discount can bring the price down.",
+      answer: "Spot VMs can be reclaimed at any time, so uninterruptible work moves to standard Compute Engine VMs. You pay more. A committed use discount would not help, because you pay for it day and night and these jobs only run at night.",
     },
   ],
   review: [

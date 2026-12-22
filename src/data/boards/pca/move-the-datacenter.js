@@ -41,7 +41,7 @@ export default {
   },
   decoys: [
     { card: "migrate-to-containers", why: "Migrate to Containers turns VM-based apps into containers for GKE or Cloud Run. It modernizes. It does not move VMs as they are." },
-    { card: "bq-transfer", why: "BigQuery Data Transfer Service loads scheduled data from SaaS apps and other warehouses into BigQuery. It does not copy files, VMs or databases." },
+    { card: "bq-transfer", why: "BigQuery Data Transfer Service loads data into BigQuery on a schedule, from SaaS apps, files and some databases. It does not stream each change, and it does not move VMs." },
   ],
   trap: "Match the move to the data: huge data over a slow link goes by Transfer Appliance, a database with short downtime goes by Database Migration Service.",
   takeaways: [

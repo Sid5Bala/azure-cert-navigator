@@ -47,7 +47,7 @@ export default {
   ],
   cards: {
     autoclass: { short: "Storage Autoclass", name: "Cloud Storage with Autoclass", what: "Moves each object to a colder, cheaper storage class as it goes unread, and back when it is read again.", icon: "cloud-storage" },
-    "custom-training": { short: "Custom training", what: "Train and host your own model on Vertex AI.", icon: "vertex-ai" },
+    "custom-training": { short: "Custom training", what: "Train and host your own model on Agent Platform (formerly Vertex AI).", icon: "vertex-ai" },
   },
   slots: {
     link: "dedicated-interconnect",
@@ -63,13 +63,13 @@ export default {
   notes: {
     link: "Dedicated Interconnect gives a private, high-bandwidth path for heavy media ingest, which a modest internet VPN cannot match. Pair two for reliability.",
     deploy: "Cloud Deploy is the central CI/CD stage: one pipeline per app promotes container releases with approvals, so teams stop rolling their own scripts.",
-    storage: "Autoclass cuts storage cost for a growing, uneven-access library by itself. Availability stays the same, so reliability is not traded for cost.",
+    storage: "Autoclass cuts storage cost for a growing, uneven-access library by itself. Durability and millisecond reads stay the same. Colder classes have a lower availability SLA.",
     fleet: "A GKE fleet gives the platform team one place to apply policy and config across cloud and on-premises clusters.",
     meta: "The Video Intelligence API gives labels, shots and text for every video with nothing to train, which is quick and cheap.",
-    gemini: "Gemini on Vertex AI writes summaries of audio and video as a managed API call, with no model to build or run.",
+    gemini: "Gemini on Agent Platform (formerly Vertex AI) writes summaries of audio and video as a managed API call, with no model to build or run.",
     gdc: "Google Distributed Cloud runs Kubernetes on-premises so the legacy ingest workflows get the same platform as the cloud.",
     safety: "Model Armor screens the assistant's prompts and replies. Unsafe scenes in the library itself are found by the Video Intelligence API's explicit content detection.",
-    agent: "Conversational Agents builds the 24/7 virtual agent. It can use Gemini to answer in natural language while still following designed flows.",
+    agent: "Conversational Agents builds the 24/7 virtual agent. It can use Gemini and still follow designed flows. CX Agent Studio is the newer builder.",
   },
   decoys: [
     { card: "cloud-vpn", why: "HA VPN is encrypted and quick to set up, but it rides the public internet with limited bandwidth per tunnel. Heavy, steady media ingest suits a private circuit." },
@@ -79,7 +79,7 @@ export default {
   walkthrough: [
     { nodes: ["building", "link", "storage"], text: "New media from the on-premises systems travels over the private hybrid link into Cloud Storage, with Autoclass managing the tier." },
     { nodes: ["storage", "meta"], text: "The Video Intelligence API reads each video and returns labels, shots and on-screen text, ready for search." },
-    { nodes: ["storage", "gemini"], text: "Gemini on Vertex AI writes a short summary of each asset." },
+    { nodes: ["storage", "gemini"], text: "Gemini on Agent Platform writes a short summary of each asset." },
     { nodes: ["gemini", "safety", "agent"], text: "The virtual agent answers viewers, and Model Armor screens what goes in and out for harmful content." },
     { nodes: ["agent", "viewers"], text: "Viewers get natural-language help at any hour, with no staffed queue." },
     { nodes: ["admin", "deploy", "fleet"], text: "The platform team ships a container release through Cloud Deploy, and the fleet keeps policy and config consistent." },
@@ -100,11 +100,11 @@ export default {
     {
       twist: "Editors want summaries and assistant answers to come only from Altostrat's own transcripts, not from the model's general knowledge.",
       affects: ["gemini", "agent"],
-      answer: "Ground the answers in Altostrat's data, for example with Vertex AI Search over the transcripts. The model then answers from retrieved content and cites it. The rest of the design stays the same.",
+      answer: "Ground the answers in Altostrat's data, for example with Agent Search (formerly Vertex AI Search) over the transcripts. The model then answers from retrieved content and cites it. The rest of the design stays the same.",
     },
   ],
   review: [
-    { node: "storage", text: "Autoclass lets the library move cold files to cheaper storage with no hand-written lifecycle rules, and files stay as available as before." },
+    { node: "storage", text: "Autoclass lets the library move cold files to cheaper storage with no hand-written lifecycle rules, and files stay just as durable." },
     {
       node: "link",
       text: "The multi-terabyte nightly ingest uses HA VPN, which offers the same bandwidth as a dedicated circuit.",

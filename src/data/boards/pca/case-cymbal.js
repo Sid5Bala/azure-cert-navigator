@@ -62,11 +62,11 @@ export default {
   },
   notes: {
     gemini: "Gemini is multimodal, so it reads supplier titles, text and photos together and drafts attributes that match Cymbal's category structure.",
-    imagen: "Imagen creates image variations from a base picture, such as other colors, new backgrounds or text overlays, which saves photo shoots.",
+    imagen: "A Gemini image model makes variations of a base picture, such as new colors or backgrounds, which saves photo shoots. It replaces Imagen, retired in 2026.",
     sdp: "Sensitive Data Protection masks personal data in chat text before it is stored, which meets the secure data handling requirement.",
-    agent: "Conversational Agents powers the chat and voice virtual agent, so routine contacts no longer need a person. That lowers call-center cost.",
+    agent: "Conversational Agents runs the chat and voice agent, so routine contacts need no person and call-center cost falls. CX Agent Studio is the newer builder.",
     review: "A review app on Cloud Run is the human-in-the-loop step: associates approve or fix gen AI output before it reaches the catalog.",
-    search: "Vertex AI Search handles natural-language requests over the catalog. Plain name and category queries cannot do that.",
+    search: "Agent Search handles natural-language requests over the catalog. The case study says Discovery AI, and the retail version is now AI Commerce Search.",
     sql: "Cloud SQL runs MySQL and SQL Server as a managed service, so Cymbal can leave the datacenter and drop hosting and admin cost.",
     dms: "Database Migration Service replicates the live databases into Cloud SQL, then cuts over with minimal downtime.",
     cache: "Memorystore is the managed replacement for the Redis servers: fast lookups with nothing to patch.",
@@ -77,18 +77,18 @@ export default {
     { card: "redis-vms", why: "Self-run Redis on VMs keeps the patching and failover work. The goal is lower hosting and admin cost, which a managed service delivers." },
   ],
   walkthrough: [
-    { nodes: ["docs", "gemini", "imagen"], text: "Supplier data arrives. Gemini drafts attributes and descriptions, and Imagen makes picture variations." },
+    { nodes: ["docs", "gemini", "imagen"], text: "Supplier data arrives. Gemini drafts attributes and descriptions, and a Gemini image model makes picture variations." },
     { nodes: ["gemini", "imagen", "review"], text: "Both outputs wait in the review app, where an associate approves, rejects or edits them." },
     { nodes: ["review", "sql"], text: "Only approved content is written to the catalog database." },
-    { nodes: ["shoppers", "agent", "search"], text: "A shopper chats with the virtual agent, which asks Vertex AI Search for products that fit." },
+    { nodes: ["shoppers", "agent", "search"], text: "A shopper chats with the virtual agent, which asks Agent Search for products that fit." },
     { nodes: ["agent", "sdp"], text: "Sensitive Data Protection masks card numbers and other personal data in the conversation." },
     { nodes: ["dc", "dms", "sql"], text: "Database Migration Service moves the datacenter databases into Cloud SQL with a short cutover." },
     { nodes: ["sql", "cache"], text: "Memorystore keeps hot lookups close to the apps, so the catalog database stays calm during spikes." },
   ],
   trap: "Gen AI output goes into the catalog only after a person approves it. Skipping the review step breaks the human-in-the-loop requirement, however good the model is.",
   takeaways: [
-    "Gemini writes text, Imagen makes pictures, a person approves both.",
-    "Vertex AI Search for discovery, Conversational Agents for the chat.",
+    "Gemini writes text, a Gemini image model makes pictures, a person approves both.",
+    "Agent Search (Discovery AI in the case) for discovery, Conversational Agents for the chat.",
     "Database Migration Service into Cloud SQL, Memorystore for Redis.",
   ],
   curveballs: [
@@ -113,7 +113,7 @@ export default {
     {
       node: "search",
       text: "Developers add LIKE queries over product names in Cloud SQL, so shoppers can search in natural language.",
-      flaw: { why: "Name and category matching does not understand a request such as a gift for a hiker.", fix: "Use Vertex AI Search over the catalog." },
+      flaw: { why: "Name and category matching does not understand a request such as a gift for a hiker.", fix: "Use Agent Search over the catalog." },
     },
     { node: "dms", text: "Database Migration Service keeps copying changes while the old databases run, so the final cutover is short." },
     {
@@ -121,6 +121,6 @@ export default {
       text: "Chat transcripts are stored as they are, and IAM limits who can read them, so masking is not needed.",
       flaw: { why: "IAM restricts who reads the data but does not remove card numbers from the text, so a leak exposes them.", fix: "Mask personal data with Sensitive Data Protection before storing." },
     },
-    { node: "imagen", text: "Imagen produces color variations from one base photo, and associates check them in the review app before publishing." },
+    { node: "imagen", text: "A Gemini image model makes color variations from one photo, and associates check them in the review app before publishing." },
   ],
 };

@@ -8,7 +8,7 @@ Tap-to-build study boards for five cloud exams: four from Microsoft and one from
 | **AZ-305** | Designing Microsoft Azure Infrastructure Solutions | as of April 17, 2026 |
 | **AI-103** | Developing AI Apps and Agents on Azure | as of April 16, 2026 |
 | **SC-500** | Implementing End-to-End Security Controls for Cloud and AI Workloads | study guide as of November 2026 |
-| **PCA** | Google Cloud Professional Cloud Architect | exam guide v6.1, with its four case studies |
+| **PCA** | Google Cloud Professional Cloud Architect | exam guide as of December 22, 2026, with its four case studies |
 
 It is the sibling of TriCloud Blueprint and plays the same way. It replaces the earlier reference-style "Azure Cert Navigator"; all of that material is still here, in the Library tab.
 

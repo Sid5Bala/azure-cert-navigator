@@ -27,7 +27,7 @@ export function matches(haystack, query) {
 
 // "20–25%" → { lo: 20, hi: 25, mid: 22.5 }
 export function parseWeight(w) {
-  const nums = String(w).match(/\d+/g)?.map(Number) || [0];
+  const nums = String(w).match(/\d+(?:\.\d+)?/g)?.map(Number) || [0];
   const lo = nums[0];
   const hi = nums[1] ?? lo;
   return { lo, hi, mid: (lo + hi) / 2 };

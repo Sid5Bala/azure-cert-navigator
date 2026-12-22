@@ -71,13 +71,13 @@ export default {
     replica: "A cross-region read replica is the disaster copy. Replication is asynchronous, and promoting it is a deliberate step.",
   },
   decoys: [
-    { card: "regional-nlb", why: "A passthrough Network Load Balancer is regional and layer 4. It cannot give one global address, and Cloud Armor WAF rules and Cloud CDN need an Application Load Balancer." },
+    { card: "regional-nlb", why: "This load balancer is regional and layer 4. It cannot give one global address, and Cloud Armor WAF rules and Cloud CDN need an Application Load Balancer." },
     { card: "zonal-mig", why: "A zonal MIG keeps every VM in one zone. When that zone fails the whole group is gone. A regional MIG spreads the VMs across zones." },
     { card: "external-ip", why: "The requirement says no VM has an external IP. Cloud NAT gives outbound access without making the VMs reachable from the internet." },
   ],
   walkthrough: [
     { nodes: ["users", "lb"], text: "A buyer anywhere connects to one anycast IP. The request enters Google's network at the nearest edge location." },
-    { nodes: ["armor", "lb", "cdn"], text: "Cloud Armor checks the request against its WAF rules. If Cloud CDN already holds the response, it answers from the edge." },
+    { nodes: ["lb", "cdn", "armor"], text: "If Cloud CDN already holds the response, it answers from the edge. If not, Cloud Armor checks the request against its WAF rules before it reaches a backend." },
     { nodes: ["lb", "bucket"], text: "Requests for images and scripts go to the backend bucket. No VM is involved." },
     { nodes: ["lb", "mig-a", "mig-b"], text: "Everything else goes to the closest regional MIG with healthy capacity. If a region fails its health checks, traffic moves to the other one." },
     { nodes: ["mig-a", "mig-b", "db"], text: "The VMs read and write orders in Cloud SQL over a private IP. If the primary's zone fails, the standby takes over automatically." },

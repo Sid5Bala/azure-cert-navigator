@@ -80,7 +80,7 @@ export default {
     { nodes: ["org", "sink", "logproj"], text: "An aggregated sink at the organization copies audit logs from every project into the central logging project." },
     { nodes: ["host", "proj"], text: "A Shared VPC host project owns the network. App projects attach to it." },
   ],
-  trap: "IAM is inherited downward and a lower level cannot remove an allow granted above it. An Owner grant at the top is a hole in every project.",
+  trap: "IAM is inherited downward and a lower level cannot remove an allow granted above it. Only an IAM deny policy can block it there. An Owner grant at the top is a hole in every project.",
   takeaways: [
     "Set rules at the top: IAM grants access, Organization Policy limits settings.",
     "Grant predefined roles to groups at folder level, never basic roles to people.",
@@ -111,6 +111,6 @@ export default {
       flaw: { why: "An allow granted higher up is inherited and cannot be removed from a lower level.", fix: "Change or remove the grant at the level where it was made." },
     },
     { node: "sink", text: "The aggregated sink includes child projects, so audit logs from projects created next year reach the logging project too." },
-    { node: "host", text: "The network team administers the Shared VPC host project, and app teams only attach their service projects to it." },
+    { node: "host", text: "The network team administers the Shared VPC host project and attaches the service projects. App teams only use its subnets." },
   ],
 };

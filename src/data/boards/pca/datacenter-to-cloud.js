@@ -17,7 +17,7 @@ export default {
   rows: 6,
   nodes: [
     { id: "dc", role: "Colocation site", hint: "Cardinal Freight's racks, in a facility where Google also has a presence.", x: 1.5, y: 0, actor: "building" },
-    { id: "ic", role: "Main link", hint: "A private physical circuit from your racks straight into Google's network at 10 or 100 Gbps.", x: 0.5, y: 1 },
+    { id: "ic", role: "Main link", hint: "A private physical circuit from your racks straight into Google's network at 10, 100 or 400 Gbps.", x: 0.5, y: 1 },
     { id: "vpn", role: "Backup link", hint: "Encrypted IPsec tunnels over the internet, with two tunnels for a high availability SLA.", x: 2.5, y: 1 },
     { id: "router", role: "Route exchange", hint: "Learns your on-premises routes with BGP and advertises the VPC's, so nobody edits static routes.", x: 1.5, y: 2 },
     { id: "vpc", role: "Cloud network", hint: "The private network the links land in. One global network with regional subnets.", x: 1.5, y: 3 },
@@ -51,13 +51,13 @@ export default {
     pga: "private-google-access",
   },
   notes: {
-    ic: "Dedicated Interconnect is a physical circuit at a colocation facility you can reach, in 10 or 100 Gbps units. It is private but not encrypted by default.",
+    ic: "Dedicated Interconnect is a physical circuit at a colocation facility you can reach, in 10, 100 or 400 Gbps units. It is private but not encrypted by default.",
     vpn: "HA VPN gives an encrypted path over the internet. Use two tunnels for the 99.99% SLA. It is the natural backup for an Interconnect.",
     router: "Cloud Router speaks BGP. Both the Interconnect and the VPN use it, so routes appear and fail over without manual changes.",
     vpc: "The VPC is where the VLAN attachment and VPN gateway connect. Its subnets are regional, and the network itself is global.",
     dns: "Cloud DNS forwarding zones send on-premises names to your DNS servers. Inbound policies let on-premises hosts resolve cloud names.",
     nat: "Cloud NAT gives outbound internet to VMs with no external IP. It never accepts new connections from outside.",
-    pga: "Private Google Access, enabled on the subnet, lets VMs without external IPs call Google APIs. On-premises hosts use it over the link too.",
+    pga: "Private Google Access on a subnet lets VMs without external IPs call Google APIs. On-premises hosts need DNS and routes to private.googleapis.com instead.",
   },
   decoys: [
     { card: "partner-interconnect", why: "Partner Interconnect goes through a service provider and starts at 50 Mbps. It is for sites that cannot reach a Google facility. This company is already in one." },

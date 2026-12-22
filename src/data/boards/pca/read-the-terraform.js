@@ -45,7 +45,7 @@ resource "{{rtype}}" "logs" {
     "tf-plan": { short: "terraform plan", what: "Compares the config with real state and prints the planned changes only.", code: true },
     "tf-apply": { short: "terraform apply", what: "Makes the planned changes to real resources.", code: true },
     "tf-local": { short: "local", what: "Keeps state in a file on the machine that runs Terraform.", code: true },
-    "tf-dm": { short: "gcloud deployment-manager", what: "Google's older deployment tool, with its own YAML templates.", code: true },
+    "tf-dm": { short: "gcloud deployment-manager", what: "Google's older deployment tool, with its own YAML templates. Out of support since March 2026.", code: true },
   },
   slots: { backend: "tf-gcs", prov: "tf-google", rtype: "tf-bucket", init: "tf-init", plan: "tf-plan" },
   notes: {
@@ -58,9 +58,9 @@ resource "{{rtype}}" "logs" {
   decoys: [
     { card: "tf-local", why: "A local backend keeps state on one laptop. A second engineer would not see it, and two runs could overwrite each other. A shared team needs gcs." },
     { card: "tf-apply", why: "terraform apply makes real changes. The goal is a preview first, and that is what terraform plan does." },
-    { card: "tf-dm", why: "Deployment Manager is Google's legacy tool, with its own template format. This file is Terraform, so its commands start with terraform." },
+    { card: "tf-dm", why: "Deployment Manager is out of support, and Infrastructure Manager replaces it. It has its own template format. This file is Terraform, so its commands start with terraform." },
   ],
-  trap: "The tools are not interchangeable. Terraform has its own commands and a shared gcs backend. Deployment Manager is the legacy Google tool, and plan is not apply.",
+  trap: "The tools are not interchangeable. Terraform has its own commands and a shared gcs backend. Deployment Manager is out of support, replaced by Infrastructure Manager. Plan is not apply.",
   takeaways: [
     "Team state goes in a gcs backend, never in a local file.",
     "init downloads and connects. plan previews. apply changes.",

@@ -115,7 +115,7 @@ export default {
     {
       node: "sink",
       text: "No sink is needed for audit, because Cloud Logging keeps every log forever by default.",
-      flaw: { why: "Log buckets have a retention period, and older entries are deleted when it ends.", fix: "Add a sink to Cloud Storage or BigQuery, or raise the bucket retention." },
+      flaw: { why: "Log buckets have a retention period, and older entries are deleted when it ends.", fix: "Add a sink to Cloud Storage or BigQuery. You can raise retention on the _Default bucket, but not on _Required, which holds Admin Activity logs." },
     },
     { node: "uptime", text: "An uptime check from outside tests the site the way a customer reaches it, so it catches failures that internal metrics miss." },
     {

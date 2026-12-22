@@ -53,7 +53,7 @@ export default {
     { card: "coldline", why: "Coldline is for quarterly reads, with a 90-day minimum. For data opened once a year, Archive costs less to store." },
     { card: "persistent-disk", why: "A Persistent Disk is block storage for a VM. It is not a shared NFS folder that many VMs mount and write to. Filestore does that." },
   ],
-  trap: "Classes differ by price and minimum duration, not by speed: every class reads in milliseconds. Pick Autoclass when you cannot predict access.",
+  trap: "Standard, Nearline, Coldline and Archive differ by price and minimum duration, not by speed. All read in milliseconds. Pick Autoclass when you cannot predict access.",
   takeaways: [
     "Nearline 30 days, Coldline 90, Archive 365. All read in milliseconds.",
     "Unknown or changing access: Autoclass. Shared NFS: Filestore.",

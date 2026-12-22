@@ -17,13 +17,13 @@ export default {
     { id: "batch", role: "Nightly video render that can simply retry if a VM stops", hint: "The lowest VM price, in return for letting Google take the machine back." },
     { id: "oversized", role: "VMs sit at 10% CPU all month, sized for a peak that never came", hint: "A tool that watches real usage and recommends smaller machine types." },
     { id: "cold", role: "Terabytes of old exports in Standard storage that nobody opens", hint: "Let the bucket move each object to a cheaper class as it stops being read." },
-    { id: "warn", role: "Finance wants an email at 80% of the monthly budget", hint: "A threshold that notifies people. It does not stop anything." },
+    { id: "warn", role: "Finance wants an email at 80% of the monthly budget", hint: "A threshold that notifies people. An alert like this does not stop anything." },
     { id: "who", role: "Nobody knows which team spends what", hint: "Detailed cost data, tagged by team, that you can query with SQL." },
     { id: "idle", role: "Web VMs are busy by day and nearly idle at night", hint: "Capacity that grows and shrinks with load, so you stop paying for idle machines." },
   ],
   cards: {
     cud: { short: "Committed use", name: "Committed use discounts", what: "Commit to a level of usage for 1 or 3 years in return for a lower price.", icon: "billing-budget" },
-    autoclass: { short: "Autoclass", name: "Autoclass or lifecycle rules", what: "Moves objects to colder, cheaper storage classes as they stop being read.", icon: "cloud-storage" },
+    autoclass: { short: "Autoclass", name: "Autoclass", what: "Moves each object to a colder, cheaper storage class when it stops being read. No rules to write.", icon: "cloud-storage" },
     export: { short: "Export + labels", name: "Billing export to BigQuery with labels", what: "Sends detailed cost data to BigQuery. Labels let you group it by team or app.", icon: "bigquery" },
     autoscale: { short: "Autoscaling", name: "Autoscaling or scale to zero", what: "Adds and removes capacity with load. Some services can scale down to zero.", icon: "mig" },
     "custom-machine": { short: "Custom machine type", name: "Custom machine types", what: "Choose your own vCPU and memory amounts instead of a fixed predefined size.", icon: "compute-engine" },
@@ -41,8 +41,8 @@ export default {
     steady: "Committed use discounts trade a 1 or 3 year commitment for a lower price. They fit steady, predictable use. You pay for the commitment, used or not.",
     batch: "Spot VMs are the cheapest VMs, because Google can reclaim them. That is fine for batch work that can retry.",
     oversized: "Active Assist watches real utilization and recommends a smaller machine type. Resize first, then commit, so you do not lock in waste.",
-    cold: "Autoclass or lifecycle rules shift unread objects to colder classes. Storage cost falls, and reads stay in milliseconds.",
-    warn: "A budget sends alerts at thresholds you choose. It warns. It does not cap or stop spending.",
+    cold: "Autoclass shifts unread objects to colder classes, and reads stay in milliseconds. Lifecycle rules also save money, but they go by age, not by reads.",
+    warn: "An alert budget warns at thresholds you choose. It does not stop spending. Spend cap budgets exist, but only for a few services, not VMs.",
     who: "Export billing to BigQuery and label resources by team. Then one SQL query answers who spends what.",
     idle: "Autoscaling matches capacity to load. Idle night-time machines go away, so you stop paying for them.",
   },
@@ -50,17 +50,17 @@ export default {
     { card: "custom-machine", why: "Custom machine types let you pick vCPU and memory, but they do not tell you how much you need. Rightsizing recommendations do." },
     { card: "sole-tenant", why: "Sole-tenant nodes are dedicated hardware for licence or isolation rules. They cost more, so they are not a way to save." },
   ],
-  trap: "A budget alert is not a spending cap. It warns, and the services keep running and billing. Stopping spend takes an action you build.",
+  trap: "A budget alert is not a spending cap. It warns, and the VMs keep billing until you act. Spend cap budgets cover only a few services, such as Cloud Run and the Gemini API.",
   takeaways: [
     "Steady use: commit for 1 or 3 years. Interruptible work: Spot VMs.",
     "Oversized: use recommendations to rightsize. Idle: autoscale.",
-    "Budgets warn. Billing export with labels shows who spends what.",
+    "Alert budgets warn. Billing export with labels shows who spends what.",
   ],
   curveballs: [
     {
       twist: "The solution must also stop the batch VMs when a project hits its budget.",
       affects: ["warn"],
-      answer: "A budget only sends notifications. To act on it, publish the alerts to Pub/Sub and have a Cloud Run function stop the resources. Build and test that carefully, because stopping the wrong thing causes an outage.",
+      answer: "An alert budget only sends notifications, and spend cap budgets do not cover VMs. Publish the alerts to Pub/Sub and have a Cloud Run function stop the resources. Build and test that carefully, because stopping the wrong thing causes an outage.",
     },
     {
       twist: "After rightsizing, the database VMs will run at a steady size for the next year.",
@@ -72,8 +72,8 @@ export default {
     { node: "batch", text: "The render job runs on Spot VMs and saves its progress, so a reclaimed VM only repeats a little work." },
     {
       node: "warn",
-      text: "A budget is set on the project, so spending stops when it reaches 100%.",
-      flaw: { why: "Budgets alert only. Spending carries on after the threshold.", fix: "Add automation that reacts to the alert if you need a hard stop." },
+      text: "An alert budget is set on the VM project, so spending stops when it reaches 100%.",
+      flaw: { why: "An alert budget only warns. Spending carries on after the threshold.", fix: "Add automation that reacts to the alert if you need a hard stop." },
     },
     { node: "who", text: "Billing data is exported to BigQuery, and every VM carries a team label, so one query groups cost by team." },
     {

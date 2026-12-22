@@ -67,7 +67,7 @@ export default {
     run: "Cloud Run hosts the build-to-order app with autoscaling. That fixes the unreliable ordering system without new servers to look after.",
     bq: "BigQuery pulls the siloed data into one platform for analytics, AI and sharing.",
     train: "AI Hypercomputer gives GPU capacity for training and for the simulation environment that autonomous driving needs.",
-    hub: "Analytics Hub shares chosen datasets with partners without copying them, so data monetization stays under KnightMotives' control.",
+    hub: "BigQuery sharing (formerly Analytics Hub) shares chosen datasets with partners without copying them, so data monetization stays under KnightMotives' control.",
     policy: "An Organization Policy location constraint blocks resources outside approved EU locations, which enforces EU data rules instead of relying on habit.",
     scc: "Security Command Center gives one view of misconfigurations, vulnerabilities and threats, which answers the past breaches.",
   },
@@ -79,7 +79,7 @@ export default {
     { nodes: ["cars", "pubsub", "dataflow"], text: "Cars send telemetry to Pub/Sub, and Dataflow cleans and enriches the stream as it arrives." },
     { nodes: ["dataflow", "bq"], text: "Clean data lands in BigQuery, ending the silos with one place to query." },
     { nodes: ["bq", "train"], text: "Training and simulation jobs for the driving AI draw their data from BigQuery and run on AI Hypercomputer GPUs." },
-    { nodes: ["bq", "hub"], text: "Chosen datasets are listed in Analytics Hub, so partners can subscribe and the data is monetized." },
+    { nodes: ["bq", "hub"], text: "Chosen datasets are listed in BigQuery sharing, so partners can subscribe and the data is monetized." },
     { nodes: ["plants", "ncc"], text: "A Network Connectivity Center hub joins the plants and headquarters to the cloud networks." },
     { nodes: ["dealers", "apigee", "run"], text: "Dealers call secured APIs through Apigee, which reach the build-to-order app on Cloud Run." },
     { nodes: ["policy", "scc"], text: "A location rule keeps resources in the EU, and Security Command Center watches the posture of the whole estate." },
@@ -88,18 +88,18 @@ export default {
   takeaways: [
     "Pub/Sub then Dataflow then BigQuery is the telemetry path.",
     "Network Connectivity Center = hub for many sites. Apigee fronts dealer APIs.",
-    "Organization Policy enforces EU locations. Analytics Hub shares without copying.",
+    "Organization Policy enforces EU locations. BigQuery sharing needs no copies.",
   ],
   curveballs: [
     {
       twist: "The solution must also score each telemetry message with a trained model within seconds.",
       affects: ["dataflow"],
-      answer: "Add a model call inside the Dataflow pipeline, for example to a model hosted on a Vertex AI endpoint. Intake and storage stay the same. The training side still runs on AI Hypercomputer.",
+      answer: "Add a model call inside the Dataflow pipeline, for example to a model hosted on an Agent Platform endpoint (formerly Vertex AI). Intake and storage stay the same. The training side still runs on AI Hypercomputer.",
     },
     {
       twist: "The solution must also stop EU telemetry from leaving the EU even for users with valid credentials.",
       affects: ["bq", "hub"],
-      answer: "Put the BigQuery and Pub/Sub projects inside a VPC Service Controls perimeter. Partners outside it, such as Analytics Hub subscribers, then need explicit ingress or egress rules.",
+      answer: "Put the BigQuery and Pub/Sub projects inside a VPC Service Controls perimeter. Partners outside it, such as BigQuery sharing subscribers, then need explicit ingress or egress rules.",
     },
     {
       twist: "The solution must also handle a spike of dealer orders at the end of each quarter.",
@@ -112,7 +112,7 @@ export default {
     {
       node: "hub",
       text: "To monetize data, KnightMotives emails exported CSV files of its datasets to each buyer.",
-      flaw: { why: "Exports are uncontrolled copies that cannot be revoked or tracked, and they leave the platform.", fix: "List the datasets in Analytics Hub so buyers subscribe to shared data." },
+      flaw: { why: "Exports are uncontrolled copies that cannot be revoked or tracked, and they leave the platform.", fix: "List the datasets in BigQuery sharing so buyers subscribe to shared data." },
     },
     { node: "pubsub", text: "Vehicle telemetry goes through Pub/Sub first, so a burst of messages is held while the pipeline catches up." },
     {
