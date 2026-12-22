@@ -19,7 +19,7 @@ export default {
     { id: "dev", role: "Developer", hint: "Builds the two images and pushes them.", x: 0, y: 0, actor: "user" },
     { id: "users", role: "Shoppers", hint: "Customers whose browsers call the store API.", x: 2, y: 0, actor: "users" },
     { id: "acr", role: "Image store", hint: "Private home for the API image and the job image.", x: 0, y: 1 },
-    { id: "role", role: "Pull permission", hint: "The smallest permission that lets an identity download images and do nothing else.", x: 1, y: 1 },
+    { id: "role", role: "Pull permission", hint: "Lets an identity download images and do nothing else.", x: 1, y: 1 },
     { id: "scale", role: "Replica count", hint: "Decides how many copies of the API run, from zero at night to many at peak.", x: 3, y: 1 },
     { id: "identity", role: "Host identity", hint: "What the app and the job sign in as when they fetch images. No password exists.", x: 1, y: 2 },
     { id: "api", role: "API host", hint: "Runs the Linux API with built-in ingress and can scale down to nothing when idle.", x: 2, y: 2 },
@@ -44,7 +44,7 @@ export default {
     acrpull: { short: "AcrPull", what: "Built-in role: pull images from a registry. It cannot push or delete them.", icon: "rbac" },
     "http-scale": { short: "HTTP scale rule", what: "Adds replicas as concurrent requests rise and removes them as traffic falls, down to zero.", icon: "autoscale" },
     "multi-revision": { short: "Multiple revisions", what: "Revision mode that keeps several versions of an app active and splits traffic between them by percentage." },
-    "acr-admin": { short: "ACR admin user", what: "One shared username and password for the whole registry. Off by default.", icon: "acr" },
+    "acr-admin": { short: "ACR admin user", what: "One shared account for the whole registry, with two passwords. Full push and pull rights. Off by default.", icon: "acr" },
   },
   slots: {
     acr: "acr",
@@ -58,17 +58,17 @@ export default {
   },
   notes: {
     acr: "Container Registry keeps your images private and close to where they run. Both hosts on this board pull from it.",
-    role: "AcrPull allows pulling images and nothing else. The hosts never push, so they never get AcrPush or Contributor.",
+    role: "AcrPull only pulls images, and the hosts never push. A registry that uses ABAC repository permissions needs Container Registry Repository Reader instead.",
     scale: "An HTTP rule adds replicas as concurrent requests rise. With minimum replicas at 0, the API costs nothing while nobody calls it.",
     identity: "One user-assigned managed identity is attached to both hosts. Azure rotates its credential, so there is no password to store or leak.",
     api: "Container Apps runs Linux containers with ingress, scale rules and revisions built in, and no cluster for you to manage.",
     revision: "Multiple revision mode keeps old and new versions active, so you can send 10% to the new one, then shift the rest or roll back.",
-    job: "Container Instances runs Windows or Linux container groups, billed per second. Restart policy Never means run once, then stop.",
+    job: "Container Instances runs Windows or Linux container groups, billed per second. With restart policy Never, a job that succeeds is not run again.",
     logs: "The container app's environment and the container group both send their logs to one Log Analytics workspace, queried with KQL.",
   },
   decoys: [
     { card: "aks", why: "AKS would run both containers, but you would manage node pools and upgrades for one API and one job. Nothing here needs the Kubernetes API." },
-    { card: "acr-admin", why: "The admin user is a single shared password with push and pull rights on everything. It is off by default, and the requirement bans passwords." },
+    { card: "acr-admin", why: "The admin user is one shared account with two passwords and full push and pull rights. It is off by default, and the requirement bans passwords." },
     { card: "deployment-slot", why: "Deployment slots belong to App Service. A container app tests a new version with revisions and traffic weights instead." },
     { card: "vm", why: "A VM is what Wingtip is leaving: you patch the OS, pay around the clock and build the scaling yourself." },
   ],
@@ -82,7 +82,7 @@ export default {
   ],
   trap: "Container Apps runs Linux only, and Container Instances cannot autoscale. Check the OS and the scaling need before you pick a host.",
   takeaways: [
-    "Pull with a managed identity plus AcrPull. Leave the ACR admin user off.",
+    "Pull with a managed identity plus AcrPull. Keep the admin user off, unless you deploy to ACI from the portal.",
     "Scale to zero, revisions, traffic split = Container Apps. Linux only.",
     "Run once, pay per second, Windows allowed = Container Instances.",
   ],
@@ -99,15 +99,15 @@ export default {
     },
     {
       twist: "The API must now scale on the length of a Service Bus queue instead of on HTTP requests.",
-      affects: ["scale"],
-      answer: "Only the scale rule changes: swap the HTTP rule for a custom rule on the queue, which Container Apps runs through KEDA. Scale to zero still works. It would not with a CPU or memory rule.",
+      affects: ["scale", "revision"],
+      answer: "Swap the HTTP rule for a custom rule on the queue, which Container Apps runs through KEDA. Microsoft says to use single revision mode with this kind of rule, so the 10% split goes too. It only steers web requests anyway. Scale to zero still works. It would not with a CPU or memory rule.",
     },
   ],
   review: [
     {
       node: "identity",
       text: "Both hosts pull images with the registry's admin username and password, kept as a secret on each host.",
-      flaw: { why: "The admin user is one shared password with full rights, and the requirement says no password at all.", fix: "Leave the admin user off. Give a managed identity AcrPull and attach it to both hosts." },
+      flaw: { why: "The admin user is one shared account with full rights, and the requirement says no password at all.", fix: "Leave the admin user off. Give a managed identity AcrPull and attach it to both hosts." },
     },
     { node: "scale", text: "The API's HTTP scale rule runs between 0 and 10 replicas." },
     {

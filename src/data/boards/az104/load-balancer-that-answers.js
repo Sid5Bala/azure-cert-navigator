@@ -60,9 +60,9 @@ export default {
     nat: "NAT Gateway gives the subnet fixed outbound public IPs. It is outbound only, so it opens nothing inbound.",
   },
   decoys: [
-    { card: "app-gateway", why: "Application Gateway is a layer 7 web balancer with path routing and TLS. The requirement is plain TCP on port 80, which the load balancer already does." },
+    { card: "app-gateway", why: "Application Gateway is mainly a layer 7 web balancer with path routing and TLS. Nothing here needs those, so the simpler layer 4 load balancer is enough." },
     { card: "traffic-manager", why: "Traffic Manager answers DNS queries and never carries the traffic. It spreads users across regions and is not the thing that balances VMs." },
-    { card: "basic-lb", why: "Basic Load Balancer was retired on September 30, 2025. Every new load balancer is Standard, and Standard needs an NSG to allow traffic." },
+    { card: "basic-lb", why: "Basic Load Balancer was retired on September 30, 2025. Use Standard for new load balancers. It needs an NSG to allow traffic." },
   ],
   walkthrough: [
     { nodes: ["users", "dns", "pip"], text: "A customer looks up the site's name. Azure DNS answers with the Standard public IP." },
@@ -71,10 +71,10 @@ export default {
     { nodes: ["nsg", "pool", "vms"], text: "The NSG on the subnet lets port 80 and the probe through. Without that rule a Standard load balancer drops the traffic." },
     { nodes: ["vms", "nat"], text: "When a VM needs the internet, its outbound traffic leaves through the NAT gateway's fixed address." },
   ],
-  trap: "A Standard load balancer is closed until an NSG allows traffic. Forgetting to allow the probe source makes every VM look unhealthy.",
+  trap: "A Standard load balancer is closed until an NSG allows traffic. The default rules already allow the probe, but a custom deny-all above them blocks it and makes every VM look unhealthy.",
   takeaways: [
     "Standard LB + Standard public IP. Basic is retired.",
-    "Probe comes from 168.63.129.16. Allow the AzureLoadBalancer tag.",
+    "Probe comes from 168.63.129.16. Default NSG rules allow it. A custom deny-all can block it.",
     "NAT Gateway = outbound only. It never opens a way in.",
   ],
   curveballs: [
@@ -85,8 +85,8 @@ export default {
     },
     {
       twist: "The solution must also survive the loss of one datacenter in the region.",
-      affects: ["pool"],
-      answer: "Spread the VMs across availability zones, for example in a zone-spanning scale set. A Standard load balancer and a Standard public IP are already zone-redundant by default.",
+      affects: ["pool", "nat"],
+      answer: "Spread the VMs across availability zones, for example in a zone-spanning scale set. A Standard load balancer and public IP are already zone-redundant by default. A Standard NAT gateway sits in one zone, so replace it with a StandardV2 one, which covers all zones.",
     },
   ],
   review: [

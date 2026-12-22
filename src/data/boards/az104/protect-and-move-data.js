@@ -86,6 +86,6 @@ export default {
       text: "Container soft delete retention is set to 400 days to be safe.",
       flaw: { why: "Soft delete retention allows 1 to 365 days only.", fix: "Set a retention of 365 days or less." },
     },
-    { node: "copy", text: "The nightly script signs in with azcopy login, so no SAS token is stored in it." },
+    { node: "copy", text: "The nightly script signs in to AzCopy with a managed identity or service principal, so no SAS token is stored in it." },
   ],
 };

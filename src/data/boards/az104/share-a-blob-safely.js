@@ -40,7 +40,7 @@ export default {
   ],
   cards: {
     "ud-sas": { short: "User delegation SAS", what: "A SAS token signed with Microsoft Entra credentials instead of the account key. Valid for 7 days at most." },
-    "storage-firewall": { short: "Storage firewall", name: "Storage firewall (network rules)", what: "Rules on the account's public endpoint: listed public IP ranges and subnets get in, everything else is denied." },
+    "storage-firewall": { short: "Storage firewall", name: "Storage firewall (network rules)", what: "Rules on the account's public endpoint: listed IP ranges, subnets, resource instances and trusted Azure services get in. All else is denied." },
     "lifecycle-rule": { short: "Lifecycle rule", name: "Lifecycle management policy", what: "Rules that move blobs to cooler tiers or delete them, by age or last access.", icon: "blob" },
     "blob-soft-delete": { short: "Blob soft delete", what: "Keeps deleted blobs for a retention period of 1 to 365 days so they can be undeleted.", icon: "blob" },
     "access-key": { short: "Account access key", what: "One of two master keys. Full control of every service in the account, with no expiry." },
@@ -72,7 +72,7 @@ export default {
     { card: "stored-access-policy", why: "Only a service SAS can point to a stored access policy, and a service SAS is signed with the account key. Keys are banned on this board." },
   ],
   walkthrough: [
-    { nodes: ["app", "pe", "account"], text: "The internal app calls the account by its usual name. DNS resolves that name to the private endpoint's IP, so the traffic never leaves the virtual network." },
+    { nodes: ["app", "pe", "account"], text: "The internal app calls the account by its usual name. DNS resolves that name to the private endpoint's IP, so the traffic never crosses the public internet." },
     { nodes: ["app", "identity", "account"], text: "The app signs in with its managed identity. A blob data role on the container decides what it may do. No key sits in its settings." },
     { nodes: ["partner", "sas"], text: "An admin with a blob data role and the Storage Blob Delegator role creates a user delegation SAS: one container, read only, 7 days. The partner gets the URL." },
     { nodes: ["sas", "firewall", "account"], text: "The partner's request arrives at the public endpoint. The firewall lets it in only from the partner's IP range, and then the SAS is checked." },
@@ -94,7 +94,7 @@ export default {
     {
       twist: "The solution must also remove the storage account's public endpoint completely.",
       affects: ["firewall", "sas"],
-      answer: "Set public network access to Disabled, so only the private endpoint answers. The internal app is unaffected. The partner's link now fails from the internet: a SAS grants permission, not a network path. The partner would need a route into the virtual network, such as a VPN.",
+      answer: "Set public network access to Disabled, so only the private endpoint answers. Remove any trusted service exceptions too, because they keep working. The internal app is unaffected. The partner's link now fails from the internet: a SAS grants permission, not a network path. They need a private route in, such as a VPN.",
     },
     {
       twist: "Reports older than one year must move to the cheapest tier. Waiting hours to read one of them is acceptable.",
@@ -106,7 +106,7 @@ export default {
     {
       node: "pe",
       text: "The app's subnet has a service endpoint for Microsoft.Storage, so the app reaches the account on a private IP.",
-      flaw: { why: "With a service endpoint the account still answers on its public IP. Only the route to it changes.", fix: "Create a private endpoint for the blob service in the app's virtual network." },
+      flaw: { why: "With a service endpoint the account still answers on its public IP. Only the route and the caller's source address change.", fix: "Create a private endpoint for the blob service in the app's virtual network." },
     },
     { node: "sas", text: "The partner's link is a user delegation SAS limited to read and list on one container, expiring in 7 days." },
     {

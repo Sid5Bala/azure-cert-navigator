@@ -21,7 +21,7 @@ export default {
     { id: "rsv", role: "VM backup vault", hint: "The vault type that holds Azure VM backups. It also hosts replication for disaster recovery.", x: 0, y: 1 },
     { id: "bvault", role: "Disk backup vault", hint: "The vault type for managed disk and blob backups. VMs cannot go here.", x: 3, y: 1 },
     { id: "policy", role: "Schedule", hint: "Sets how often the VM is backed up and how long each recovery point is kept.", x: 0, y: 2 },
-    { id: "immut", role: "Delete blocker", hint: "Stops anyone, admins included, deleting or changing recovery points until retention ends.", x: 1, y: 2 },
+    { id: "immut", role: "Delete blocker", hint: "Blocks deleting or changing recovery points until retention ends. Once locked, even an admin cannot turn it off.", x: 1, y: 2 },
     { id: "asr", role: "Region copy", hint: "Continuously copies the VM to another region and orchestrates the failover.", x: 2, y: 2 },
     { id: "test", role: "Practice step", hint: "A drill that brings up the replica in an isolated network, with no impact on production.", x: 3, y: 4 },
     { id: "drvm", role: "Replica VM", hint: "The copy in the second region.", x: 2, y: 4, actor: "server" },
@@ -53,11 +53,11 @@ export default {
     test: "test-failover",
   },
   notes: {
-    rsv: "A Recovery Services vault backs up Azure VMs, Azure Files and SQL in VMs, and it hosts Site Recovery. It sits in the same region as the VM.",
+    rsv: "A Recovery Services vault backs up VMs, Azure Files and SQL in VMs, in the VM's own region. Site Recovery to another region needs a second vault outside that region.",
     bvault: "A Backup vault protects managed disks, blobs, PostgreSQL and AKS. Its workloads never overlap with the Recovery Services vault.",
     policy: "The policy sets the schedule and retention. VMs can use Standard (daily) or Enhanced (several times a day).",
-    immut: "An immutable vault keeps recovery points from being changed or deleted early, even by an admin or an attacker with admin rights.",
-    asr: "Site Recovery copies the VM to another region all the time. For Azure VMs its vault is created in the target region.",
+    immut: "An immutable vault keeps recovery points from being changed or deleted early. Lock it, because until then an admin can switch it off.",
+    asr: "Site Recovery copies the VM to another region all the time. Its vault can be in any region except the VM's own. The target region is recommended.",
     test: "A test failover starts the replica in an isolated network. Production keeps running, and you clean the test up afterwards.",
   },
   decoys: [
@@ -66,8 +66,8 @@ export default {
   ],
   walkthrough: [
     { nodes: ["vm", "policy", "rsv"], text: "The backup policy sets the schedule. The VM's recovery points land in the Recovery Services vault." },
-    { nodes: ["immut", "rsv"], text: "Immutability stops anyone deleting those recovery points early, so a bad admin cannot wipe the history." },
-    { nodes: ["disk", "bvault"], text: "The data disk is a managed disk, so it is backed up to a Backup vault instead." },
+    { nodes: ["immut", "rsv"], text: "Immutability stops anyone deleting those recovery points early. It is locked, so a bad admin cannot switch it off and wipe the history." },
+    { nodes: ["disk", "bvault"], text: "VM backup already includes the data disk. Here the disk is also backed up on its own, and that takes a Backup vault." },
     { nodes: ["vm", "asr", "drvm"], text: "Site Recovery replicates the VM to the secondary region all the time. In a regional outage you fail over to the replica." },
     { nodes: ["test", "drvm"], text: "Before any outage, a test failover starts the replica in an isolated network to prove it works. Production is untouched." },
   ],
@@ -81,7 +81,7 @@ export default {
     {
       twist: "The solution must also let the team restore the VM into the paired secondary region from backup.",
       affects: ["rsv"],
-      answer: "Only the vault changes: it must use geo-redundant storage with Cross Region Restore turned on. Restoring then works in the paired region, even when the primary is down.",
+      answer: "Only the vault changes: it needs geo-redundant storage with Cross Region Restore turned on. Choose this before the first backup, because the redundancy is fixed after that. Otherwise you need a new vault. Restoring then works in the paired region, even when the primary is down.",
     },
     {
       twist: "The solution must also back up the VM every 4 hours.",

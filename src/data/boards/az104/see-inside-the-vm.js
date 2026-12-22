@@ -51,7 +51,7 @@ export default {
     ag: "action-group",
   },
   notes: {
-    ama: "Azure Monitor Agent runs in the VM and collects guest data. Memory and disk space inside a VM are never collected on their own.",
+    ama: "Azure Monitor Agent collects guest data, such as disk space and detailed memory counters. Available memory alone is a host metric that needs no agent.",
     dcr: "A data collection rule names what to collect, such as perf counters and events, and the workspace to send it to.",
     diag: "Diagnostic settings are built into the resource. They route its platform logs and metrics, with no agent to install.",
     law: "A Log Analytics workspace stores the logs from both paths. You query it with KQL and alert on those queries.",
@@ -61,13 +61,13 @@ export default {
   },
   decoys: [
     { card: "mma", why: "The Log Analytics agent was retired on August 31, 2024. Azure Monitor Agent with a data collection rule replaces it." },
-    { card: "app-insights", why: "Application Insights watches your application code: requests, dependencies and traces. It does not read the guest OS memory or disks." },
+    { card: "app-insights", why: "Application Insights watches your application code: requests, dependencies and traces. It is not the tool for guest OS logs or disk space." },
     { card: "activity-log", why: "The activity log records control plane actions such as who created or deleted a resource. It holds no guest OS data and is not the router for resource logs." },
   ],
   walkthrough: [
     { nodes: ["vm", "ama", "dcr"], text: "Azure Monitor Agent on the VM follows its data collection rule: collect memory and disk counters." },
     { nodes: ["ama", "law"], text: "The agent sends those counters to the Log Analytics workspace named in the rule." },
-    { nodes: ["paas", "diag", "law"], text: "The storage account has no agent. A diagnostic setting on it sends its logs to the same workspace." },
+    { nodes: ["paas", "diag", "law"], text: "The storage account has no agent. A diagnostic setting on its blob service sends the logs to the same workspace. Each storage service has its own setting." },
     { nodes: ["law", "wb"], text: "A workbook reads the workspace and shows memory trends and storage activity on one shared page." },
     { nodes: ["law", "alert", "ag", "oncall"], text: "The alert rule checks memory. When it is low it fires the action group, which emails the on-call admin." },
   ],
@@ -85,8 +85,8 @@ export default {
     },
     {
       twist: "The solution must also keep all monitoring traffic off the public internet.",
-      affects: ["law", "dcr"],
-      answer: "Create an Azure Monitor Private Link Scope and add the workspace to it, with a private endpoint and DNS. The data collection rule then needs a data collection endpoint.",
+      affects: ["law", "ama"],
+      answer: "Create an Azure Monitor Private Link Scope with a private endpoint and DNS. Create a data collection endpoint and associate the VM with it, because the agent fetches its rules through it. Then add both the workspace and the endpoint to the scope.",
     },
     {
       twist: "The solution must also run a runbook that restarts the web app when memory is low.",

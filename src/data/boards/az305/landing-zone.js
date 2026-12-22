@@ -71,7 +71,7 @@ export default {
     tags: "Tags such as costCentre label resources. They are not inherited, so Policy Modify copies them down. For cost reports only, Cost Management can inherit them itself.",
   },
   decoys: [
-    { card: "blueprints", why: "Blueprints retires on January 31, 2027. New designs use template specs and deployment stacks for deployments, and Azure Policy for the rules." },
+    { card: "blueprints", why: "Blueprints takes no new assignments and retires January 31, 2027. New designs use template specs and deployment stacks for deployments, and Azure Policy for the rules." },
     { card: "resource-group", why: "Resource groups split one subscription, but everything in it still shares the same limits, bill and Owners. That is the one giant subscription trap." },
     { card: "resource-lock", why: "A lock only stops deletes or edits on what already exists, and an Owner can remove it. It cannot say which regions or settings are allowed." },
   ],
@@ -83,7 +83,7 @@ export default {
     { nodes: ["org", "workload", "stack"], text: "Each workload gets its own subscription under a Landing zones management group. A deployment stack lays down the baseline and denies changes to it." },
     { nodes: ["tags", "cost"], text: "Policy stamps a cost centre tag on every resource. Cost Management groups the bill by that tag for chargeback." },
   ],
-  trap: "Blueprints is the old exam answer and retires January 31, 2027. Repeatable, protected environments now mean template specs plus deployment stacks.",
+  trap: "Blueprints is the old exam answer. It takes no new assignments and retires January 31, 2027. Repeatable, protected environments now mean template specs plus deployment stacks.",
   takeaways: [
     "Assign policy at a management group, and make it the default group so new subscriptions inherit too.",
     "Policy says what can exist. RBAC says who can act. A lock only stops deletes and edits.",

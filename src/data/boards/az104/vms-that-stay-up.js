@@ -23,7 +23,7 @@ export default {
     { id: "lb", role: "Traffic spreader", hint: "Spreads incoming TCP connections across the healthy VMs in every zone.", x: 1.5, y: 2 },
     { id: "bastion", role: "Admin way in", hint: "Lets admins open RDP sessions over TLS to the VMs' private addresses.", x: 3, y: 2 },
     { id: "eah", role: "Temp disk crypto", hint: "Encrypts the temp disk and the disk caches without any agent inside the VM.", x: 0, y: 3 },
-    { id: "vmss", role: "VM fleet", hint: "Runs identical VMs and spreads them across separate datacenters in the region.", x: 1.5, y: 3 },
+    { id: "vmss", role: "VM fleet", hint: "Runs a group of VMs and spreads them across separate datacenters in the region.", x: 1.5, y: 3 },
     { id: "disk", role: "VM storage", hint: "Durable block storage for each VM's operating system and data.", x: 1.5, y: 4 },
   ],
   groups: [{ label: "3 availability zones", x: 1.04, y: 2.96, w: 1.92, h: 2.04, style: "zone" }],
@@ -63,7 +63,7 @@ export default {
   },
   decoys: [
     { card: "availability-set", why: "An availability set spreads VMs across racks inside ONE datacenter. If that datacenter fails they all go down, and a VM cannot be in a set and a zone at once." },
-    { card: "basic-lb", why: "Basic Load Balancer was retired on September 30, 2025 and never supported zones. Every new load balancer is Standard." },
+    { card: "basic-lb", why: "Basic Load Balancer was retired on September 30, 2025 and never supported zones. Use Standard for new load balancers." },
     { card: "vm-public-ip", why: "A public IP on each VM is exactly what the requirement bans. Bastion reaches the VMs on their private addresses instead." },
     { card: "ade", why: "Azure Disk Encryption runs inside the guest and uses VM CPU, and it retires on September 15, 2028. The requirement says nothing may run in the guest." },
   ],
@@ -74,11 +74,11 @@ export default {
     { nodes: ["vmss", "disk", "eah"], text: "Each VM's managed disks are encrypted at rest by default. Encryption at host adds the temp disk and the caches." },
     { nodes: ["admin", "bastion", "vmss"], text: "An admin opens an RDP session through Bastion to a VM's private IP. No VM has a public address." },
   ],
-  trap: "An availability set only survives a rack failure inside ONE datacenter. Surviving a datacenter failure takes availability zones, and a VM cannot use both.",
+  trap: "An availability set covers rack failures (fault domains) and planned maintenance (update domains) inside ONE datacenter. Surviving a datacenter failure needs zones. A VM cannot use both.",
   takeaways: [
     "Datacenter failure = zones. Rack failure = availability set. Never both on one VM.",
     "Temp disk and caches = encryption at host. ADE runs in the guest and is retiring.",
-    "RDP with no public IP = Bastion. Basic SKUs are retired, so everything is Standard.",
+    "RDP with no public IP = Bastion. Basic Load Balancer and Basic public IP are retired. Bastion Basic is not.",
   ],
   curveballs: [
     {

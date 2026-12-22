@@ -60,7 +60,7 @@ export default {
     dns: "A privatelink private DNS zone, linked to the VNets, makes the account name resolve to the private IP and not the public one.",
   },
   decoys: [
-    { card: "service-endpoint", why: "A service endpoint keeps the storage account's public IP and only changes the route to it. The requirement is a private address, which needs a private endpoint." },
+    { card: "service-endpoint", why: "A service endpoint keeps the storage account's public IP. It only changes the route and the caller's source address. The requirement is a private address, which needs a private endpoint." },
     { card: "vpn-gateway", why: "A VPN gateway builds an encrypted tunnel for hybrid links. Two VNets in Azure connect privately with peering, with no gateway to pay for." },
     { card: "app-gateway", why: "Application Gateway balances web traffic at layer 7. It is not the central firewall that inspects all of a spoke's outbound traffic." },
   ],
@@ -81,7 +81,7 @@ export default {
     {
       twist: "The solution must also let on-premises users reach the spoke through a VPN gateway in the hub.",
       affects: ["peering"],
-      answer: "Only the peering settings change: turn on Allow gateway transit on the hub side and Use remote gateways on the spoke side. The spoke then uses the hub's gateway and cannot have its own.",
+      answer: "Only the peering settings change: turn on Allow gateway transit on the hub side and Use remote gateways on the spoke side. In the portal, both settings now say 'gateway or route server'. The spoke then uses the hub's gateway and cannot have its own.",
     },
     {
       twist: "The solution must also let a second spoke talk to this one, with every packet inspected.",
@@ -89,9 +89,9 @@ export default {
       answer: "Peering is not transitive. Peer the new spoke with the hub, add routes in both spokes that send the other spoke's range to the firewall, and add a firewall rule. Allow forwarded traffic on the peerings.",
     },
     {
-      twist: "The solution must also let admins in other peered spokes connect with the Bastion in the hub.",
+      twist: "The solution must also let admins use their own RDP client, through the hub's Bastion, to reach VMs in every peered spoke.",
       affects: ["bastion"],
-      answer: "Only Bastion changes. The Developer SKU has no peering support, so use the Basic or Standard SKU. Standard also adds native client support. A SKU can be upgraded but never downgraded.",
+      answer: "Only Bastion changes. Using your own client needs the Standard or Premium SKU. Reaching peered spokes is no problem: Basic, Standard and Premium all do that. Only the Developer SKU cannot. A SKU can be upgraded but never downgraded.",
     },
   ],
   review: [
@@ -107,7 +107,7 @@ export default {
     {
       node: "pe",
       text: "A service endpoint on the workload subnet gives the storage account a private IP address.",
-      flaw: { why: "A service endpoint leaves the account on its public IP and only changes the route to it.", fix: "Create a private endpoint and disable public network access." },
+      flaw: { why: "A service endpoint leaves the account on its public IP. It only changes the route and the caller's source address.", fix: "Create a private endpoint and disable public network access." },
     },
     { node: "dns", text: "The privatelink.blob.core.windows.net private DNS zone is linked to the hub and spoke VNets." },
     {

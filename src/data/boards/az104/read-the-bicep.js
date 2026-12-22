@@ -68,8 +68,8 @@ export default {
   curveballs: [
     {
       twist: "The solution must also create the resource group itself as part of the deployment.",
-      affects: ["cmd", "loc"],
-      answer: "A group cannot create itself, so deploy one level up: set targetScope to subscription and run az deployment sub create with a location. At that scope resourceGroup() has no group to read, so the region comes from a parameter instead.",
+      affects: ["cmd", "loc", "mod"],
+      answer: "A group cannot create itself, so deploy one level up: set targetScope to subscription and run az deployment sub create with a location. Give the module a scope, so the storage lands in the new group. At subscription scope resourceGroup() has no group to read, so the region comes from a parameter.",
     },
     {
       twist: "The solution must also let the caller choose the region, with the resource group's region as the default.",

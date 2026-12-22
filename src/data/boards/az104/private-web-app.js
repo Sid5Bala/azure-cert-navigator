@@ -55,7 +55,7 @@ export default {
     sql: "sql-database",
   },
   notes: {
-    slot: "A staging slot runs the new version live. Swapping it with production is instant and can be swapped back.",
+    slot: "A staging slot runs the new version live. A swap warms it up first, then switches traffic with no downtime. Swap again to roll back.",
     "pe-app": "A private endpoint gives the app a private IP for inbound traffic. Then turn public access off.",
     plan: "Slots need the Standard tier or higher. The plan's tier is the first thing to check when a feature is missing.",
     app: "App Service runs the code as a managed platform, so there is no OS to patch.",
@@ -87,7 +87,7 @@ export default {
     {
       twist: "Releases now need two staging slots, and the app must scale out to 20 instances for month-end.",
       affects: ["plan"],
-      answer: "Only the plan changes. Standard allows 5 slots but tops out at 10 instances, so move the plan to a Premium tier, which allows more instances and up to 20 slots. Nothing else on the board moves.",
+      answer: "The plan changes. Standard allows 5 slots but tops out at 10 instances, so move the plan to a Premium tier, which allows more instances and up to 20 slots. Then check the integration subnet: it needs one free address for every instance.",
     },
     {
       twist: "A second web app must use the same identity to read the vault, and the identity must survive if either app is deleted.",

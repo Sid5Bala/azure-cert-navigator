@@ -52,9 +52,9 @@ export default {
   },
   decoys: [
     { card: "nsg-flow-logs", why: "NSG flow logs can no longer be created and retire on September 30, 2027. VNet flow logs are the replacement." },
-    { card: "topology", why: "Topology only draws what is connected to what. It does not test or log any traffic." },
+    { card: "topology", why: "Topology draws what is connected to what. It does not test or log any traffic itself." },
   ],
-  trap: "IP flow verify checks NSG rules only. If the NSG allows the packet but it still fails, check the route with next hop.",
+  trap: "IP flow verify checks security rules, not routes. If the rules allow the packet but it still fails, check the route with next hop.",
   takeaways: [
     "Which NSG rule blocks this? IP flow verify. Where does it go? Next hop.",
     "One test now = connection troubleshoot. Tests forever = Connection monitor.",
@@ -69,7 +69,7 @@ export default {
     {
       twist: "The continuous test must also cover an on-premises server that Azure Arc manages.",
       affects: ["monitor"],
-      answer: "Connection monitor can test from Arc-enabled and on-premises machines that run the Azure Monitor Agent. Azure VMs use the Network Watcher extension instead.",
+      answer: "Connection monitor can test from on-premises machines that are Arc-enabled and run the Azure Monitor Agent. Azure VMs use the Network Watcher extension instead.",
     },
   ],
   review: [
@@ -81,8 +81,8 @@ export default {
     },
     {
       node: "capture",
-      text: "Packet capture is started on a VM that has nothing extra installed.",
-      flaw: { why: "Packet capture needs the Network Watcher extension on the VM to run.", fix: "Install the Network Watcher extension first." },
+      text: "Packet capture is started with the Azure CLI on a VM that has nothing extra installed.",
+      flaw: { why: "Packet capture needs the Network Watcher extension on the VM. Only the portal installs it for you.", fix: "Install the Network Watcher extension first." },
     },
     { node: "hop", text: "Next hop returns Virtual appliance, so the admin sees that a route table sends the traffic to the firewall." },
     {

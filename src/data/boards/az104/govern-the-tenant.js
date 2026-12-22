@@ -44,8 +44,8 @@ export default {
     "policy-deny": { short: "Policy: Deny", name: "Azure Policy with the Deny effect", what: "A rule that blocks any create or update that breaks it, whoever sends the request.", icon: "policy" },
     "policy-modify": { short: "Policy: Modify", name: "Azure Policy with the Modify effect", what: "A rule that adds or replaces tags on create or update, and can fix existing resources with a remediation task.", icon: "policy" },
     "cannot-delete": { short: "CanNotDelete lock", what: "Blocks deletion of a scope and everything in it. Reads and updates still work." },
-    "readonly-lock": { short: "ReadOnly lock", what: "Blocks deletes and every change, including POST actions such as starting a VM or listing storage keys." },
-    blueprints: { short: "Azure Blueprints", what: "Packages policies, role assignments and templates to stamp onto subscriptions. Retires January 31 2027." },
+    "readonly-lock": { short: "ReadOnly lock", what: "Blocks deletes and changes to the resources, and even starting a VM or listing storage keys. Data inside them can still change." },
+    blueprints: { short: "Azure Blueprints", what: "Packages of policies, roles and templates for subscriptions. No new assignments since October 31, 2026. Retires January 31, 2027." },
     "custom-role": { short: "Custom role", name: "Custom Azure RBAC role", what: "Your own role with a hand-picked list of allowed and excluded actions.", icon: "rbac" },
   },
   slots: {
@@ -71,7 +71,7 @@ export default {
     rg: "A resource group holds resources that live and die together, which makes it the natural place for the lock and the cost tag.",
   },
   decoys: [
-    { card: "blueprints", why: "Blueprints retires on January 31 2027. Assign Policy at a management group, and use template specs and deployment stacks for the rest." },
+    { card: "blueprints", why: "Blueprints takes no new assignments since October 31, 2026 and retires January 31, 2027. Assign Policy at a management group, and use template specs and deployment stacks." },
     { card: "readonly-lock", why: "ReadOnly blocks updates as well as deletes, and even starting a VM or listing storage keys. Production must stay changeable, so the lock is CanNotDelete." },
     { card: "custom-role", why: "Built-in Contributor already fits Ops. And no role can limit regions or tags: a role says who may act, Policy says what is allowed." },
   ],
@@ -87,13 +87,13 @@ export default {
   takeaways: [
     "Assign Policy and roles high. Management group, subscription, resource group: each inherits from above.",
     "Tags do not inherit. A Modify policy copies them, and a remediation task fixes existing resources.",
-    "Budgets only alert. CanNotDelete blocks deletes; ReadOnly blocks every change as well.",
+    "Budgets only alert. CanNotDelete blocks deletes; ReadOnly also blocks changes, but not to the data inside.",
   ],
   curveballs: [
     {
-      twist: "During a two-week audit, nothing in the production resource group may be changed or deleted.",
+      twist: "During a two-week audit, no resource in the production resource group may be changed or deleted.",
       affects: ["lock"],
-      answer: "Swap the lock to ReadOnly. It blocks every change and delete, for Owners too. The cost: POST actions also fail, so nobody can start or restart a VM or list storage account keys until the lock is removed.",
+      answer: "Swap the lock to ReadOnly. It blocks every change to the resources, for Owners too. The cost: POST actions also fail, so nobody can start or restart a VM or list storage account keys until the lock is removed. The data is not covered: blobs and database rows can still change.",
     },
     {
       twist: "Test VMs in the subscription must also shut down automatically when actual spend reaches 100 percent of the budget.",

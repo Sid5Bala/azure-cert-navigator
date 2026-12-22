@@ -11,7 +11,7 @@ const c = (id, name, short, icon, what, pick) => ({ id, name, short, icon: icon 
 export const AZURE_CARDS = [
   // ---- Compute ----
   c("vm", "Azure Virtual Machines", "Virtual Machine", "Virtual-Machine", "IaaS server. You own the OS, patching and scaling.", "Legacy apps or anything that needs full OS control."),
-  c("vmss", "Virtual Machine Scale Sets", "VM Scale Set", "VM-Scale-Sets", "A fleet of identical VMs that autoscales and spreads across zones.", "Scale-out VM workloads behind a load balancer."),
+  c("vmss", "Virtual Machine Scale Sets", "VM Scale Set", "VM-Scale-Sets", "A group of VMs that can autoscale and spread across zones. Flexible mode can mix VM sizes.", "Scale-out VM workloads behind a load balancer."),
   c("availability-set", "Availability set", "Availability Set", "Availability-Sets", "Spreads VMs across fault and update domains inside one datacenter.", "No zones for the region or VM size, or VMs that need very low latency between them."),
   c("managed-disk", "Azure managed disks", "Managed Disk", "Disks", "Block storage for a VM: Standard HDD/SSD, Premium SSD, Premium SSD v2 or Ultra.", "Every VM disk. Not shared file storage."),
   c("disk-snapshot", "Disk snapshot", "Snapshot", "Disks-Snapshots", "Point-in-time, crash-consistent copy of one disk. Manual, no schedule.", "A quick copy before a risky change."),

@@ -15,7 +15,7 @@ export default {
   nodes: [
     { id: "view", role: "Auditor: see everything, change nothing", hint: "Read-only across the subscription." },
     { id: "manage", role: "Engineer: manage all resources, never grant access", hint: "Full control of resources, but no role assignments." },
-    { id: "grant", role: "Help desk: only grant and remove access", hint: "Manages role assignments and touches nothing else." },
+    { id: "grant", role: "Help desk: only grant and remove access", hint: "Creates and deletes role assignments. No locks, no policy." },
     { id: "vm", role: "Ops: create and resize VMs, not sign in to them", hint: "Manages the VM resource, not the guest OS session." },
     { id: "login", role: "Developer: sign in to a VM as a normal user", hint: "Entra ID sign-in to the VM without admin rights on it." },
     { id: "blob", role: "App team: read and write blob data", hint: "Data-plane access to blobs through Entra ID." },
@@ -24,8 +24,9 @@ export default {
   cards: {
     reader: { short: "Reader", what: "View all resources. Cannot change anything.", icon: "rbac" },
     contributor: { short: "Contributor", what: "Create and manage all resources. Cannot assign roles or manage locks.", icon: "rbac" },
-    uaa: { short: "User Access Admin", name: "User Access Administrator", what: "Manage role assignments only.", icon: "rbac" },
-    "vm-contributor": { short: "VM Contributor", name: "Virtual Machine Contributor", what: "Manage VMs. No access to the network or storage they use, and no sign-in.", icon: "vm" },
+    "rbac-admin": { short: "RBAC Admin", name: "Role Based Access Control Administrator", what: "Assign and remove Azure roles, and view resources. No locks, no policy.", icon: "rbac" },
+    uaa: { short: "User Access Admin", name: "User Access Administrator", what: "Manage everything about access: role assignments, resource locks and policy assignments.", icon: "rbac" },
+    "vm-contributor": { short: "VM Contributor", name: "Virtual Machine Contributor", what: "Manage VMs, their disks and network interfaces. Cannot manage the VNet or storage account. No sign-in.", icon: "vm" },
     "vm-user-login": { short: "VM User Login", name: "Virtual Machine User Login", what: "Sign in to a VM with Entra ID as a regular user.", icon: "vm" },
     "blob-data-contributor": { short: "Blob Data Contrib.", name: "Storage Blob Data Contributor", what: "Read, write and delete blobs and containers.", icon: "storage-account" },
     "kv-secrets-user": { short: "KV Secrets User", name: "Key Vault Secrets User", what: "Read secret values. Nothing else.", icon: "key-vault" },
@@ -36,7 +37,7 @@ export default {
   slots: {
     view: "reader",
     manage: "contributor",
-    grant: "uaa",
+    grant: "rbac-admin",
     vm: "vm-contributor",
     login: "vm-user-login",
     blob: "blob-data-contributor",
@@ -44,19 +45,20 @@ export default {
   },
   notes: {
     view: "Reader sees everything and changes nothing. It is the default answer for auditors.",
-    manage: "Contributor does everything except assign roles and manage locks.",
-    grant: "User Access Administrator manages access and nothing else.",
-    vm: "Virtual Machine Contributor manages the VM resource. It grants no sign-in and no access to the VNet or disks' storage.",
+    manage: "Contributor manages all resources, but cannot assign roles, manage locks or assign policies.",
+    grant: "Role Based Access Control Administrator only assigns and removes roles. If it is not offered, User Access Administrator is the next smallest role.",
+    vm: "Virtual Machine Contributor manages VMs, disks and network interfaces. It grants no sign-in and cannot manage the VNet or the storage account.",
     login: "VM User Login is a data-plane role: it allows the sign-in itself, as a standard user.",
     blob: "Blob data needs a data role. Storage Blob Data Contributor reads, writes and deletes blobs.",
     secret: "Key Vault Secrets User reads secret values and can do nothing else.",
   },
   decoys: [
+    { card: "uaa", why: "It can assign roles, but it can also manage resource locks and policy assignments. Role Based Access Control Administrator does this job with fewer permissions." },
     { card: "owner", why: "Owner works for almost anything, which is the problem. It can also assign roles. Least privilege means the smallest role that fits." },
     { card: "storage-account-contributor", why: "It manages the account, not the data through Entra ID. It can also list the access keys, which is far more than read and write." },
-    { card: "kv-contributor", why: "Key Vault Contributor manages the vault resource but cannot read a single secret." },
+    { card: "kv-contributor", why: "Key Vault Contributor manages the vault, not its secrets. On a vault that uses access policies it could even grant itself access, so it is never the small choice." },
   ],
-  trap: "Management roles do not read data. Contributor on a storage account or vault cannot read blobs or secrets through Entra ID.",
+  trap: "Management roles do not read data. Contributor cannot read blobs or secrets through Entra ID. On a vault that uses access policies, though, it can grant itself access.",
   takeaways: [
     "Owner = Contributor + assigning access. Contributor cannot assign roles.",
     "Data needs a data role: Blob Data Reader/Contributor, Key Vault Secrets User.",
@@ -84,7 +86,7 @@ export default {
     {
       node: "grant",
       text: "The help desk has Contributor so they can add colleagues to roles.",
-      flaw: { why: "Contributor cannot create role assignments.", fix: "Assign User Access Administrator." },
+      flaw: { why: "Contributor cannot create role assignments.", fix: "Assign Role Based Access Control Administrator." },
     },
     { node: "secret", text: "The web app's managed identity has Key Vault Secrets User on the one vault it needs." },
     {
